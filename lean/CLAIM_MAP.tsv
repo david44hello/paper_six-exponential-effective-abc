@@ -1,0 +1,56 @@
+paper_claim	paper_lines	lean_declaration	scope_class	scope_notes
+Theorem 1(1), eq. (1.1): c0 ≤ max{T6(65536(n+2)), rad(a0b0c0)^{1+η}} (as a whole)	251-254		NOT-FORMALIZED	Rests on the paper's comparison step (its rerun of [V, Appendix A] at s = 2^{15000N} on top of [W, V, ACH]); that step is not formalized. Its arithmetic is proved in the rows below; its last step is thm1_1_from_comparison.
+Theorem 1(1), last step of the proof: H > 2^{X^3} ⇒ R ≥ (1 − 1/N)H gives (1.1) via the tower comparison	426-432	SixExp.thm1_1_from_comparison	PROVED-GIVEN	PROVED GIVEN the paper's comparison step at s = 2^{15000N} (ComparisonConclusion; not a cited theorem; not formalized here).
+§1.2: whenever c0 ≤ rad^{1+η} fails, R < (1 − 1/N)H	364-367	SixExp.sec1_radical_criterion	PROVED	Stated as an equivalence for all positive reals c, r.
+Theorem 1(1), eq. (2.1): Δ = 4/h with Δ/ε < 1/40	392-396	SixExp.thm1_delta_ratio	PROVED	h = harmonic(s − 1), s = 2^{15000N}, ε = 1/(64N), N ≥ 2. The fourth-moment bound max(‖x‖4, ‖y‖4) ≤ Δ itself is the grid estimate of [W]; it enters the tail rows as a hypothesis on the grid.
+Theorem 1(1): grid probability of {x ≤ 0.06ε and y ≤ 0.06ε} ≥ 1 − 2(5/12)^4	397	SixExp.thm1_markov_event	PROVED	Uniform probability on any finite grid; fourth moments ≤ Δ^4 and Δ ≤ ε/40 are hypotheses.
+Theorem 1(1), eq. (2.2) and the line before: remaining fraction 0.08ε and (1 − 2(5/12)^4)·0.04^2 > 0.0014	397-400	SixExp.thm1_candidate_constant	PROVED	
+Theorem 1(1), eq. (2.3): constant 0.15^{-3} + 2·0.15^{-2} + 2·0.75^{-2} + 2·0.75^{-1} < 392	407-408	SixExp.thm1_tail_constant	PROVED	
+Theorem 1(1), eq. (2.3): exceptional count with exact support indicators ≤ 392Δ^4/ε^2	403-410	SixExp.thm1_tail_392	PROVED	On any finite grid with nonnegative deviations whose fourth moments are ≤ Δ^4. The Lean proof charges x^3y by Young's inequality (3x^4 + y^4)/4 instead of Hölder's inequality.
+Theorem 1(1), display after (2.3): 3·392/40^4 < 0.00046 < 0.0014	411-413	SixExp.thm1_total_cost_constant	PROVED	
+Theorem 1(1), display after (2.3): three exceptional counts lie strictly below the candidate count	411-415	SixExp.thm1_three_system_surplus	PROVED	The numerical comparison only; the existence of the common auxiliary polynomial from it is the linear algebra of [W], not formalized.
+Theorem 1(1), step (1): 20/E + 3/A < 1/(2N), (2E + s)(4s + 1) < εA, ε ≤ 1/128	397, 419	SixExp.thm1_step1	PROVED	'All powers stay ≤ 2E' and the applicability of the contact step are not formalized.
+Theorem 1(1), step (2): 2s(D_max + 2) < L, L > 12E^2A, 4L^{-8} < 1/(2E), K > L^{1000}	420-424	SixExp.thm1_step2	PROVED	D_max = (4A)^{2^{2s}}. That L enters only through these inequalities is a statement about [V], not formalized.
+Theorem 1(1), step (3): 3s^3 2^s, 4s^2, W0 ≤ s^3 below L; 2^{s^4} > 1000 s^{10} 2^{s^2}; B > M_thr^{1000}; 2^{6E}s < L	425	SixExp.thm1_step3	PROVED	C_dim ≤ L^{s^5} is not formalized (C_dim is a constant of [V]).
+Theorem 1(1), step (4): s^4 + 3 < T1(z), B^6 < 2^{2^{s^4+3}} < T3(z), X^3 = B^3K^{60} < 2^{B^6} < T4(z), 2^{X^3} ≤ T5(z)/2 < log T6(z)	426-431	SixExp.thm1_step4	PROVED	z = 65536N.
+Theorem 1(2): altering only the transported Taylor-column rank leaves six levels	255, 437		NOT-FORMALIZED	A statement about the structure of the proof in [V].
+Theorem 1(3), eq. (1.2) (as a whole)	256-259		NOT-FORMALIZED	Rests on the paper's comparison step in the bridge setting (degree hypotheses on B_el and R_α), not formalized. Its checks and last step are proved in the rows below.
+Theorem 1(3), checks in the proof: s^{14} > 1000s^{13}, B > M_thr^{1000}, 3s^3 2^s, 2^{6E}s, 12E^2A < L, L^8 > 8E, K > L^{1000}, 6s^{14} < T1(z), B^6 < T2(z), X^3 < T3(z), 2^{X^3} < log T5(z)	439-441	SixExp.thm1_3_checks	PROVED	L = 2^{s^3}, B = 2^{s^{14}}, z = 262144N. The step-(2) budget 2s(D_max + 2) < L is not included: in Theorem 1(3) the assumed bounds on deg B_el and deg R_α replace the whole determinant-recursion estimate.
+Theorem 1(3), last step of the proof: (1.2) from the comparison step in the bridge setting	439-441	SixExp.thm1_3_from_comparison	PROVED-GIVEN	PROVED GIVEN the paper's comparison step in the bridge setting (ComparisonConclusion at the bridge value of X; not formalized here).
+Theorem 2(1): elimination identity (1.3) with the bounds (1.4) (as a whole)	268-275		NOT-FORMALIZED	Witt-vector elimination over F̄_p is not formalized. The product bound (3.3) and the final degree comparison are proved.
+Theorem 2(1), eq. (3.3): product of Wronskian sizes C ≤ (2a)^{2^g} = U	599-602	SixExp.thm2_1_wronskian_product	PROVED	For any sequence of steps b_{k+1} = b_k(d_k + 1) with d_k ≤ b_k, b_0 = a ≥ 1.
+Theorem 2(1), last sentence: at m = 2, a = 2s^6, g ≤ 2⌊log2 s⌋, both normalized degrees < 2^{s^3}	276, 622-626	SixExp.thm2_1_window_degrees	PROVED	s = 2^{15000N}, N ≥ 2.
+§3.1: C(p,h)/p = C(p−1,h−1)/h ≡ (−1)^{h−1}/h (mod p)	554	SixExp.sec3_carry_binomial	PROVED	
+Theorem 2(2), eq. (1.5): an identity z^{ρ*+pd*}[Y^{d*}]G_{ρ*} = Σ_{h ≤ H_deg} c_h z^h D_h F valid for all such F exists iff H_deg ≥ N_tot − 1	277-281, 548-586	SixExp.thm2_2_extraction	PROVED	Over any field of characteristic p; D_h is the coefficient of T^h after the pure Witt increment (z, Y) ↦ (z + T, Y + C(z, T)); the identity is required at all points (z, y), which over an infinite field such as F̄_p is the polynomial identity. Holds without the paper's S ⊆ {0, …, p−1}, N_tot ≤ p and odd p.
+Theorem 2(2), matrix form in its proof: functional selecting (ρ*, d*) on the confluent matrix exists iff N_tot ≤ H + 1	572-585	SixExp.thm2_2_matrix_threshold	PROVED	Over any field of characteristic p, nodes u = −ρ, orders d_u < p, H < p; the functional selects the top-order column (v, d_v) at a chosen node v.
+Theorem 2(3), eq. (1.6) (as a whole)	282-286		NOT-FORMALIZED	Index tracking through Witt elimination is not formalized; the loss bookkeeping and the consequences are proved.
+Theorem 2(3), proof: losses amplified at most 2^{k+1}(εA + 2s)/b0	641-646	SixExp.thm2_3_loss_amplification	PROVED	General bookkeeping: doubling plus c at exceptional steps, plus c at other steps.
+Theorem 2(3), consequences of (1.6): k ≥ log2(b0/(4(εA + 2s))); at the scales of Theorem 1, b0 > 4(εA + 2s)	286	SixExp.thm2_3_consequences	PROVED	
+Theorem 2(4): general elimination lower bound deg B_el ≥ S_{g0} − 1	287		NOT-FORMALIZED	Asymptotic monomial counts over F̄_p are not formalized.
+Theorem 3(1), eq. (1.8): ‖Z − ν‖4 ≥ sd(Z) ≥ E[Z]/(√3 h) on continuous transfer-closed regions	296-303		NOT-FORMALIZED	Measure-theoretic statement on regions of R^{m'} not formalized.
+Theorem 3(1), energies: w_{i+j} ≥ w_i + w_j ⇒ w_j ≥ j w_1, so the transfer does not increase energy	304, 687	SixExp.thm3_1_superadditive	PROVED	That termwise nonincrease under squaring in [W] forces superadditivity is not formalized.
+Theorem 3(2), eq. (1.9): on downward-closed digit-transfer grids, ‖Z − ν‖4 ≥ sd(Z) ≥ E[Z]/(32√3 h), uniformly in p	305-308, 690-706	SixExp.thm3_2_discrete	PROVED	Finite grids of exponent tuples with arbitrary extra coordinates, under the uniform probability.
+Theorem 3(2), proof: the leading-digit value t has t ≤ K, t + 1 ≥ (K+1)/2, t ≥ K/4, and every r ≤ t is digitwise ≤ t	693	SixExp.thm3_2_leading_digit	PROVED	
+Theorem 3(2), proof: fiber mean ≥ C_j K/32 (K ≥ 2)	695-704	SixExp.thm3_2_fiber_mean	PROVED	
+Theorem 3(2), proof: fiber mean ≥ C_j/4 at K = 1	705	SixExp.thm3_2_fiber_mean_one	PROVED	
+Theorem 3(2), proof: discrete uniform variable on {0, …, M−1} has variance (M^2 − 1)/12 ≥ (mean)^2/3	705	SixExp.thm3_uniform_variance	PROVED	
+Theorem 4(1), eqs. (1.10)-(1.11) (as a whole)	317-324		NOT-FORMALIZED	Endpoint packets and rank reduction from [V] are not formalized; the telescoping count, the norm product and the Hadamard step are proved.
+Theorem 4(1), proof: k0 = ⌊1/(6α)⌋ ≥ 1/(12α) and 3αk0 ≤ 1/2	808-810	SixExp.thm4_1_telescoping	PROVED	For 0 < α ≤ 1/6.
+Theorem 4(1), proof: 2^{4t}M^{7t/6}Y^{−5t/6} ≤ Y^{−t/2} for Y ≥ (16M)^8	818-820	SixExp.thm4_1_norm_product	PROVED	The operator-norm bounds themselves are not formalized.
+Theorem 4(1), eq. (1.11) from Hadamard's bound	822-826	SixExp.thm4_1_height_wall	PROVED	From the determinant inequality 1 ≤ (De^h)^{Dd}Y^{−tDd/4} and t ≥ q/(6α).
+Theorem 4(2), eq. (1.12) forces m > 2^n	325-328, 836-840	SixExp.thm4_2_wire_gap	PROVED	The gap inequality (1.12) itself (from the wire charges of [V]) is a hypothesis.
+Theorem 4(2), placewise requirement gives H_obs^2 > (m−1)n log D/24	329, 847-854	SixExp.thm4_2_placewise	PROVED	h2(U) ≥ (n/2) log D is a hypothesis.
+Theorem 4(2): H_obs ≥ 2^{n/3} for n ≥ 24	329, 854	SixExp.thm4_2_two_pow	PROVED	
+Theorem 4(2), eq. (1.13): H_obs > (m−1)ρ log 2/18	329-333, 862	SixExp.thm4_2_taylor_wall	PROVED	h2(U) ≥ ρT log 2/3 (the finite-difference step) is a hypothesis.
+Theorem 4(3), eq. (1.14): K ≥ exp(√B), H_obs ≥ 2^{n/3}, n ≥ K	334-338		NOT-FORMALIZED	Scale closing inside [V] not formalized.
+Theorem 5 (as a whole): fixed small-read-set multilinear decoders collapse to probe-only maps	345-349		NOT-FORMALIZED	The decoder identity of [V] is not formalized; the separator equivalence is proved.
+Theorem 5, proof: L with LS1 = I and LD_i = 0 exists iff S1 is injective and im S1 ∩ Σ im D_i = 0	741-744	SixExp.thm5_probe_separator_iff	PROVED	Over any field, any vector spaces.
+Theorem 6, eq. (1.16) (as a whole)	355-359		NOT-FORMALIZED	The contact space V_win, the carry injection and dim V_win are not formalized; the pair count, final count and window checks are proved.
+Theorem 6, proof: b ≥ 0.48s disjoint adjacent pairs	945	SixExp.thm6_pair_count	PROVED	As s/2 − 1 − g ≥ 0.48s for g ≤ 2⌊log2 s⌋.
+Theorem 6, proof: B_pair ≥ s^{4.9}, s^5/5 ≥ s^{4.99}, 2A + 1 ≤ s^{6.01}, 12.1952s − 19.6 > 12.02s, and B_pair^{2s−4}(s^5/5)^b > (2A+1)^{2s}	982-986	SixExp.thm6_surplus	PROVED	For every real b ≥ 0.48s.
+Theorem 6, proof: degree, energy (in units of P) and condition checks for the source monomials	953-965, 971-973	SixExp.thm6_window_checks	PROVED	
+Lemma B.1 (Witt part): the carry polynomial produces the coefficient c_j − a c_{p+j}	904-925		NOT-FORMALIZED	Witt difference coordinates not formalized; the coefficient identities and counts are proved.
+Lemma B.1, proof: Σ_r (−1)^r C(ρ,r)/(j − r) = (−1)^ρ ρ!/(j(j−1)⋯(j−ρ))	928-931	SixExp.lemB1_partial_fraction	PROVED	Over any field with nonzero denominators.
+Lemma B.1, proof: c_j = (−1)^{j+1} C(ρ,j) Σ_{r=ρ−j+1}^{ρ} 1/r for 1 ≤ j ≤ ρ	933-936	SixExp.lemB1_low_identity	PROVED	Over any field in which 1, …, ρ are nonzero.
+Lemma B.1, proof: at least (p−1)/2 indices j have c_j ≠ 0	926-939	SixExp.lemB1_count	PROVED	c_j as in (B.2) (lemB1Coeff), ρ < p.
+Lemma B.1: at least B_pair(p−1)/4 pairs (a, j) give a nonzero coefficient	910, 939	SixExp.lemB1_pairs	PROVED	2 ≤ B_pair < p.

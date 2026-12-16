@@ -1,0 +1,1025 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,enumitem}
+\usepackage[margin=1in]{geometry}
+\setlist{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\definecolor{navy}{RGB}{24,62,120}
+\definecolor{newdark}{RGB}{14,88,46}
+\definecolor{priorpale}{RGB}{204,236,214}
+\definecolor{opengray}{RGB}{236,238,242}
+\definecolor{barred}{RGB}{182,36,36}
+\definecolor{softred}{RGB}{246,216,216}
+\definecolor{amberfill}{RGB}{255,244,214}
+\definecolor{amberline}{RGB}{184,116,12}
+
+\hypersetup{
+  pdftitle={Six-Exponential Effective abc Scale Slashed by Ten Orders of Magnitude},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{maintheorem}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\sd}{\operatorname{sd}}
+\newcommand{\wt}{\operatorname{wt}}
+
+\title[Six-Exponential Effective abc Scale Slashed]{Six-Exponential Effective \emph{abc} Scale Slashed by Ten Orders of Magnitude}
+\author{Dave Goel}
+\dedicatory{\normalfont\footnotesize First version: December 15, 2026. This version: December 16, 2026.}
+\subjclass[2020]{Primary 11D75, 11J86; Secondary 11G50, 11R29, 13F35}
+\keywords{Effective $abc$ inequality, exponential towers, Witt vectors, confluent Vandermonde matrices, harmonic fluctuations, tensor comparison}
+
+\begin{document}
+
+\begin{abstract}
+Let $a_0 + b_0 = c_0$ be coprime positive integers, let $n \ge 0$, and set $\eta := 1/(n+1)$. We prove that $c_0 \le \max\{T_6(65536(n+2)),\, \rad(a_0 b_0 c_0)^{1+\eta}\}$, where $T_0(z) = z$ and $T_{j+1}(z) = 2^{T_j(z)}$. When we retain the exact support indicators in the fourth-moment tail bound on Witt-vector grids, the top scale $10^{15}(n+2)$ in the rational effective $abc$ tower is lowered by more than ten orders of magnitude, while the bound is still at six exponential levels. We also isolate the single-exponential degree ceiling ($\le 2^{s^3}$) under which we lower the tower to five levels at $262144(n+2)$. Using a carry identity and a confluent Vandermonde matrix, we prove this $2^{s^3}$ bound whenever nonexceptional digits lie in cyclic intervals of width $L \le p/U^2$ with at most $2\lfloor\log_2 s\rfloor$ exceptional slots in total (including both bases). In the other direction, we prove four barriers inside the comparison proof: on reweighted and digit-restricted grids, harmonic tails still force $\log s \gtrsim 1/\varepsilon$, and endpoint-rank tests with position wires force $K \ge \exp(\sqrt{B})$ and $H_{\mathrm{obs}} \ge 2^{n_{\mathrm{ch}}/3}$. We also show that fixed small-read-set multilinear decoders collapse to probe-only linear maps, and that on every restricted-window contact space the count of nonzero forbidden output positions is strictly larger than $\dim V_{\mathrm{win}}$. The confluent Vandermonde threshold for invariant Hasse derivatives, the discrete harmonic fluctuation bound, and key arithmetic, algebraic and counting steps of the other proofs are verified in Lean 4.\footnotemark[1]
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{We verify in Lean 4 Theorem 2(2), the discrete harmonic fluctuation bound of Theorem 3(2), and key steps of the other proofs: the fourth-moment tail bound with the constant 392, the parameter inequalities and tower comparisons behind Theorems 1(1) and 1(3), the numerical degree comparisons behind Theorem 2(1), the inequality steps of Theorem 4, the separator equivalence of Theorem 5, and the counting steps of Theorem 6 and Lemma B.1; the comparison step of Theorem 1 and the general Witt-vector elimination and contact arguments are not formalized. Checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_six-exponential-effective-abc/tree/v1.13/lean}}\setcounter{footnote}{1}
+
+\vspace{-3pt}
+\section{Introduction}\label{sec:intro}
+
+Effective estimates for the $abc$ problem of Masser~\cite{Mas85} and Oesterl\'e~\cite{Oes88} progressed from subexponential bounds in the radical~\cite{ST86,SY91,SY01} to the rational effective inequality of~\cite{W,V,ACH}:
+\[
+  c_0 \le \max\bigl\{T_6\bigl(10^{15}(n+2)\bigr),\, \rad(a_0 b_0 c_0)^{1 + 1/(n+1)}\bigr\}
+\]
+for coprime positive integers $a_0 + b_0 = c_0$ and every integer $n \ge 0$, where $T_0(z) := z$ and $T_{j+1}(z) := 2^{T_j(z)}$. Six nested base-two exponentials separate $N := n + 2$ from $c_0$. They come from six linked scales: Witt length $s$, elimination degrees $L$ and $B$, digit-splitting and channel counts $K$ and $n_{\mathrm{ch}}$, obstruction height $H_{\mathrm{obs}}$, and $c_0 = \exp H$.
+
+In this paper, we work directly over $\QQ$ without varying-field machinery. We address two concrete questions about this six-level ladder: how far we can lower the top scale $10^{15}(n+2)$, and which steps hold the bound at six exponentials instead of five. When we retain the exact support indicators in the fourth-moment tail bound of~\cite{W}, we shrink the Witt length from $s = 2^{10^{10}N}$ to $s = 2^{15000N}$. Hence the top argument is reduced from $10^{15}(n+2)$ to $65536(n+2)$, which is more than ten orders of magnitude smaller inside the sixth exponential.
+
+\begin{figure}[t!]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \fill[priorpale] (0.00, 11.45) rectangle (0.30, 11.69);
+  \draw[newdark!75] (0.00, 11.45) rectangle (0.30, 11.69);
+  \node[anchor=west, font=\fontsize{5.8}{6.6}\selectfont] at (0.37, 11.57) {Prior six-level bound~\cite{W,V}};
+
+  \fill[newdark] (3.75, 11.45) rectangle (4.05, 11.69);
+  \draw[newdark, thick] (3.75, 11.45) rectangle (4.05, 11.69);
+  \node[anchor=west, font=\fontsize{5.8}{6.6}\selectfont\bfseries] at (4.12, 11.57) {New scale ($>10^{10}\times$ smaller)};
+
+  \fill[amberfill] (8.05, 11.45) rectangle (8.35, 11.69);
+  \draw[amberline, very thick, dashed] (8.05, 11.45) rectangle (8.35, 11.69);
+  \node[anchor=west, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=amberline!55!black] at (8.42, 11.57) {Five-level bridge};
+
+  \fill[softred] (11.10, 11.45) rectangle (11.40, 11.69);
+  \fill[pattern=north east lines, pattern color=barred!48] (11.10, 11.45) rectangle (11.40, 11.69);
+  \draw[barred, thick] (11.10, 11.45) rectangle (11.40, 11.69);
+  \node[anchor=west, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=barred!90!black] at (11.47, 11.57) {Proved barrier};
+
+  \begin{scope}[yshift=5.80cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 4.95) {(a) Prior knowledge~\cite{W,V}: six-exponential ladder at top scale $10^{15}(n+2)$};
+
+    \fill[opengray] (0.50, 0.55) rectangle (14.55, 4.60);
+    \draw[black!30, thin] (0.50, 0.55) rectangle (14.55, 4.60);
+
+    \fill[priorpale] (0.80, 2.95) rectangle (2.75, 4.35);
+    \draw[newdark!75, thick, rounded corners=2pt] (0.80, 2.95) rectangle (2.75, 4.35);
+    \node[anchor=north, font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=newdark!90!black] at (1.775, 4.28) {Level 1};
+    \node[anchor=center, align=center, font=\fontsize{5.8}{6.7}\selectfont] at (1.775, 3.45) {$s = 2^{10^{10}N}$\\$A = s^6$};
+
+    \fill[priorpale] (3.15, 2.95) rectangle (5.10, 4.35);
+    \draw[newdark!75, thick, rounded corners=2pt] (3.15, 2.95) rectangle (5.10, 4.35);
+    \node[anchor=north, font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=newdark!90!black] at (4.125, 4.28) {Levels 2--3};
+    \node[anchor=center, align=center, font=\fontsize{5.8}{6.7}\selectfont] at (4.125, 3.45) {$L = 2^{2^{s^2}}$\\$B = 2^{2^{s^4}}$};
+
+    \fill[priorpale] (5.50, 2.95) rectangle (7.45, 4.35);
+    \draw[newdark!75, thick, rounded corners=2pt] (5.50, 2.95) rectangle (7.45, 4.35);
+    \node[anchor=north, font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=newdark!90!black] at (6.475, 4.28) {Level 4};
+    \node[anchor=center, align=center, font=\fontsize{5.8}{6.7}\selectfont] at (6.475, 3.45) {$K = 2^{B^5}$\\$n_{\mathrm{ch}} = K^{20}$};
+
+    \fill[priorpale] (7.85, 2.95) rectangle (9.80, 4.35);
+    \draw[newdark!75, thick, rounded corners=2pt] (7.85, 2.95) rectangle (9.80, 4.35);
+    \node[anchor=north, font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=newdark!90!black] at (8.825, 4.28) {Level 5};
+    \node[anchor=center, align=center, font=\fontsize{5.8}{6.7}\selectfont] at (8.825, 3.45) {$H > 2^{X^3}$\\$X = n_{\mathrm{ch}} B$};
+
+    \fill[priorpale] (10.20, 2.95) rectangle (12.15, 4.35);
+    \draw[newdark!75, thick, rounded corners=2pt] (10.20, 2.95) rectangle (12.15, 4.35);
+    \node[anchor=north, font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=newdark!90!black] at (11.175, 4.28) {Level 6};
+    \node[anchor=center, align=center, font=\fontsize{5.8}{6.7}\selectfont] at (11.175, 3.45) {$c_0 = \exp H$\\$\le T_6(10^{15}N)$};
+
+    \draw[->, thick, newdark!80] (2.75, 3.65) -- (3.15, 3.65);
+    \draw[->, thick, newdark!80] (5.10, 3.65) -- (5.50, 3.65);
+    \draw[->, thick, newdark!80] (7.45, 3.65) -- (7.85, 3.65);
+    \draw[->, thick, newdark!80] (9.80, 3.65) -- (10.20, 3.65);
+
+    \node[anchor=center, align=center, font=\fontsize{5.9}{6.8}\selectfont\bfseries, text=newdark!85!black] at (13.38, 3.65) {Prior top:\\$T_6(10^{15}N)$\\($N = n+2$)};
+
+    \node[anchor=center, align=center, font=\fontsize{6.3}{7.4}\selectfont\bfseries, text=black!62] at (7.52, 1.72) {OPEN: smaller top scale below $10^{15}N$, exact criteria for five levels,\\and which rungs obstruct dropping an exponential inside~\cite{W,V}};
+  \end{scope}
+
+  \draw[gray!45, thin] (0.0, 5.45) -- (14.55, 5.45);
+
+  \begin{scope}[yshift=0.0cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 4.95) {(b) This paper (Theorems~\ref*{thm:six-exp}--\ref*{thm:forbidden}): $>10^{10}\times$ top-scale drop, 5-level bridge, four barriers};
+
+    \fill[newdark] (0.80, 3.05) rectangle (2.75, 4.50);
+    \draw[newdark, thick, rounded corners=2pt] (0.80, 3.05) rectangle (2.75, 4.50);
+    \node[anchor=north, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=white] at (1.775, 4.44) {Level 1};
+    \node[anchor=center, align=center, font=\fontsize{5.1}{5.9}\selectfont\bfseries, text=white] at (1.775, 3.56) {$s = 2^{15000N}$\\tail $< 392\Delta^4/\varepsilon^2$};
+
+    \fill[amberfill] (3.15, 3.05) rectangle (5.10, 4.50);
+    \draw[amberline, very thick, dashed, rounded corners=2pt] (3.15, 3.05) rectangle (5.10, 4.50);
+    \node[anchor=north, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=amberline!50!black] at (4.125, 4.44) {Levels 2--3};
+    \node[anchor=center, align=center, font=\fontsize{4.9}{5.7}\selectfont\bfseries, text=amberline!45!black] at (4.125, 3.56) {Bridge $\le 2^{s^3}$\\($L_i \le p/U^2$)\\$\Rightarrow T_5(262144N)$};
+
+    \fill[priorpale] (5.50, 3.05) rectangle (7.45, 4.50);
+    \draw[newdark!75, thick, rounded corners=2pt] (5.50, 3.05) rectangle (7.45, 4.50);
+    \node[anchor=north, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!90!black] at (6.475, 4.44) {Level 4};
+    \node[anchor=center, align=center, font=\fontsize{5.5}{6.3}\selectfont] at (6.475, 3.56) {$K = 2^{B^5}$\\$n_{\mathrm{ch}} = K^{20}$};
+
+    \fill[priorpale] (7.85, 3.05) rectangle (9.80, 4.50);
+    \draw[newdark!75, thick, rounded corners=2pt] (7.85, 3.05) rectangle (9.80, 4.50);
+    \node[anchor=north, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!90!black] at (8.825, 4.44) {Level 5};
+    \node[anchor=center, align=center, font=\fontsize{5.5}{6.3}\selectfont] at (8.825, 3.56) {$H > 2^{X^3}$\\$X = n_{\mathrm{ch}} B$};
+
+    \fill[priorpale] (10.20, 3.05) rectangle (12.15, 4.50);
+    \draw[newdark!75, thick, rounded corners=2pt] (10.20, 3.05) rectangle (12.15, 4.50);
+    \node[anchor=north, font=\fontsize{5.9}{6.7}\selectfont\bfseries, text=newdark!90!black] at (11.175, 4.44) {Level 6};
+    \node[anchor=center, align=center, font=\fontsize{5.4}{6.2}\selectfont] at (11.175, 3.56) {$c_0 = \exp H$\\$\le T_6(65536N)$};
+
+    \fill[newdark] (12.40, 3.05) rectangle (14.55, 4.50);
+    \draw[newdark, thick, rounded corners=2pt] (12.40, 3.05) rectangle (14.55, 4.50);
+    \node[anchor=center, align=center, font=\fontsize{5.2}{6.1}\selectfont\bfseries, text=white] at (13.475, 3.775) {New top (Thm.~\ref*{thm:six-exp}):\\$T_6(65536N)$\\($>10^{10}\times$ drop)};
+
+    \draw[->, very thick, newdark] (2.75, 3.775) -- (3.15, 3.775);
+    \draw[->, thick, newdark!80] (5.10, 3.775) -- (5.50, 3.775);
+    \draw[->, thick, newdark!80] (7.45, 3.775) -- (7.85, 3.775);
+    \draw[->, thick, newdark!80] (9.80, 3.775) -- (10.20, 3.775);
+    \draw[->, very thick, newdark] (12.15, 3.775) -- (12.40, 3.775);
+
+    \fill[softred] (0.75, 0.45) rectangle (2.80, 2.55);
+    \fill[pattern=north east lines, pattern color=barred!38] (0.75, 0.45) rectangle (2.80, 2.55);
+    \draw[barred, very thick, rounded corners=2pt] (0.75, 0.45) rectangle (2.80, 2.55);
+    \node[anchor=center, align=center, text width=1.78cm, fill=white, draw=barred, thick, rounded corners=1.5pt, inner sep=1.4pt, font=\fontsize{4.3}{5.1}\selectfont\bfseries, text=barred!90!black] at (1.775, 1.50) {Thm.~\ref*{thm:harmonic} (Grid)\\$\log s \gtrsim 1/\varepsilon$\\(cont.\ \& disc.\ $\div 32$)};
+
+    \fill[softred] (3.10, 0.45) rectangle (5.15, 2.55);
+    \fill[pattern=north east lines, pattern color=barred!38] (3.10, 0.45) rectangle (5.15, 2.55);
+    \draw[barred, very thick, rounded corners=2pt] (3.10, 0.45) rectangle (5.15, 2.55);
+    \node[anchor=center, align=center, text width=1.78cm, fill=white, draw=barred, thick, rounded corners=1.5pt, inner sep=1.4pt, font=\fontsize{4.3}{5.1}\selectfont\bfseries, text=barred!90!black] at (4.125, 1.50) {Thm.~\ref*{thm:forbidden} (Window)\\$L_i \le p/s^5$:\\forb.\ $> \dim V_{\mathrm{win}}$};
+
+    \fill[softred] (5.45, 0.45) rectangle (7.50, 2.55);
+    \fill[pattern=north east lines, pattern color=barred!38] (5.45, 0.45) rectangle (7.50, 2.55);
+    \draw[barred, very thick, rounded corners=2pt] (5.45, 0.45) rectangle (7.50, 2.55);
+    \node[anchor=center, align=center, text width=1.84cm, fill=white, draw=barred, thick, rounded corners=1.5pt, inner sep=1.2pt, font=\fontsize{4.2}{5.0}\selectfont\bfseries, text=barred!90!black] at (6.475, 1.50) {Thm.~\ref*{thm:endpoint-pos} (Rank)\\$K \ge \exp(\sqrt{B})$\\$n_{\mathrm{ch}}{\ge}K,\; H_{\mathrm{obs}}{\ge}2^{n_{\mathrm{ch}}/3}$};
+
+    \fill[softred] (7.80, 0.45) rectangle (9.85, 2.55);
+    \fill[pattern=north east lines, pattern color=barred!38] (7.80, 0.45) rectangle (9.85, 2.55);
+    \draw[barred, very thick, rounded corners=2pt] (7.80, 0.45) rectangle (9.85, 2.55);
+    \node[anchor=center, align=center, text width=1.78cm, fill=white, draw=barred, thick, rounded corners=1.5pt, inner sep=1.4pt, font=\fontsize{4.3}{5.1}\selectfont\bfseries, text=barred!90!black] at (8.825, 1.50) {Thm.~\ref*{thm:decoder} (Decoder)\\Read $\le \lfloor\beta n_{\mathrm{ch}}\rfloor$:\\$L S_1{=}I,\; L D_i{=}0$};
+
+    \node[anchor=center, align=center, fill=opengray, draw=black!35, rounded corners=2pt, inner sep=3.2pt, font=\fontsize{4.9}{5.8}\selectfont, text=black!75] at (12.35, 1.50) {Four proved barriers\\hold Levels 1--5 at six\\nested exponentials\\($c_0 \le \max\{T_6(65536N),$\\$\rad(a_0 b_0 c_0)^{1+\eta}\}$)};
+
+    \draw[->, very thick, barred] (1.775, 2.55) -- (1.775, 3.03);
+    \draw[->, very thick, barred] (4.125, 2.55) -- (4.125, 3.03);
+    \draw[->, very thick, barred] (6.475, 2.55) -- (6.475, 3.03);
+    \draw[->, very thick, barred] (8.825, 2.55) -- (8.825, 3.03);
+  \end{scope}
+\end{tikzpicture}%
+}
+\vspace{-4pt}
+\caption{Six-exponential rational $abc$ scale and level-drop barriers ($N = n + 2$, $\eta = 1/(n+1)$). \textbf{(a)}~Previously known bound~\cite{W,V}: six levels at top scale $T_6(10^{15}(n+2))$, where smaller top scales and exact level-drop barriers remained open. \textbf{(b)}~Proved here (Theorems~\ref{thm:six-exp}--\ref{thm:forbidden}): Theorem~\ref{thm:six-exp} shrinks Level~1 to $s = 2^{15000N}$ and slashes the top scale by $> 10^{10}$ to $T_6(65536(n+2))$; Theorems~\ref{thm:six-exp}--\ref{thm:elimination} isolate the exact $2^{s^3}$ five-level bridge, and Theorems~\ref{thm:harmonic}--\ref{thm:forbidden} prove four barriers showing why six levels persist in the current framework.}\label{fig:tower-scales}
+\end{figure}
+
+Next we test each step of the tower to see whether parameter tuning removes a level. If we alter only the transported Taylor-column rank, we still have all six levels. Once the auxiliary polynomial satisfies $\deg B_{\mathrm{el}} \le 2^{s^3}$ and $\deg R_\alpha \le 2^{s^3} P$, however, we lower the whole bound to $T_5(262144(n+2))$. Using a carry identity and a confluent Vandermonde matrix, we prove this $2^{s^3}$ bound whenever the base-$p$ digits at nonexceptional Witt slots lie in cyclic intervals of width $L_i \le p/U^2$, with at most $2\lfloor\log_2 s\rfloor$ exceptional slots in total (including both bases).
+
+In the other direction, we prove four barriers that hold the current proof at six levels. On every squaring-monotone energy grid, harmonic tails still force $\log s \gtrsim 1/\varepsilon$. At the comparison stage, we prove from endpoint-rank tests and full position wires that $K \ge \exp(\sqrt{B})$ and $H_{\mathrm{obs}} \ge 2^{n_{\mathrm{ch}}/3}$, even without the Hermite constants or prime windows of~\cite{V}. We prove that fixed small-read-set multilinear decoders collapse to probe-only linear maps. Finally, across disjoint adjacent slot pairs, we show that the count of distinct nonzero forbidden positions is strictly larger than the number of unknowns in every restricted-window contact space.
+
+Figure~\ref{fig:tower-scales} and Table~\ref{tab:summary} organize our six main theorems.
+
+\begin{table}[t!]
+\centering
+\caption{Summary of the main results across the six-exponential rational $abc$ tower, Witt elimination, harmonic grids, endpoint-rank walls, decoder collapse, and restricted-window contact counts.}\label{tab:summary}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.65cm}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.55cm}@{}}
+\toprule
+\textbf{Topic} & \textbf{Prior baseline} & \textbf{Result proved here} & \textbf{Ref.} \\
+\midrule
+Rational $abc$ top scale & $T_6(10^{15}(n{+}2))$~\mbox{\cite{W,V}} & $T_6(65536(n{+}2))$ ($s = 2^{15000N}$, $>10^{10}\times$ drop) & Thm.~\ref{thm:six-exp}, \S\ref{sec:six-exp} \\
+Exact 5-level bridge & Unisolated & $\deg B_{\mathrm{el}}, \deg(R_\alpha)/P \le 2^{s^3} \Rightarrow T_5(262144N)$ & Thm.~\ref{thm:six-exp}, \S\ref{sec:six-exp} \\
+Witt elimination & Double exp.\ $2^{2^{s^2}}$~\cite{V} & Single exp.\ $U = (2a)^{2^g}$ on $L_i \le p/U^2$ ($< 2^{s^3}$ for $g \le 2\lfloor\log_2 s\rfloor$); sharp $H_{\mathrm{deg}} \ge N_{\mathrm{tot}}{-}1$; general $\deg B_{\mathrm{el}} \ge S_{g_0}{-}1$ & Thm.~\ref{thm:elimination}, \S\ref{sec:elimination} \\
+Grid fluctuations & Standard grid~\cite{W} & $\|Z-\nu\|_4 \ge \EE[Z]/(\sqrt{3}h)$ ($\div 32$ discrete); forces $\log s \gtrsim 1/\varepsilon$ & Thm.~\ref{thm:harmonic}, \S\ref{sec:harmonic} \\
+Endpoint \& wire walls & Sufficient $K = 2^{B^5}$~\cite{V} & Necessary $K \ge \exp(\sqrt{B})$, $H_{\mathrm{obs}} \ge 2^{n_{\mathrm{ch}}/3}$, $n_{\mathrm{ch}} \ge K$ & Thm.~\ref{thm:endpoint-pos}, App.~\ref{app:endpoint} \\
+Small-read decoders & Open compression & Read set $\le \lfloor\beta n_{\mathrm{ch}}\rfloor$ collapses to $L S_1 = I$, $L D_i = 0$ & Thm.~\ref{thm:decoder}, \S\ref{sec:decoders} \\
+Restricted windows & Open row count & Forbidden count $\ge B_{\mathrm{pair}}^{2s-4} R(s^5/5)^b > \dim V_{\mathrm{win}}$ & Thm.~\ref{thm:forbidden}, App.~\ref{app:forbidden} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Statement of main results}\label{sec:statements}
+
+We write $T_0(z) := z$ and $T_{j+1}(z) := 2^{T_j(z)}$ for $j \ge 0$. Throughout, we take coprime positive integers $a_0 + b_0 = c_0$ and an integer $n \ge 0$, and we set
+\[
+  \eta := \frac{1}{n+1}, \qquad
+  N := 1 + \lceil 1/\eta \rceil = n + 2, \qquad
+  H := \log c_0, \qquad
+  R := \log\rad(a_0 b_0 c_0).
+\]
+
+\begin{maintheorem}[Sharpened six-exponential rational $abc$ bound and five-level bridge]\label{thm:six-exp}
+Let $a_0, b_0, c_0$ be coprime positive integers with $a_0 + b_0 = c_0$, let $n \ge 0$, and put $\eta := 1/(n+1)$; we use the comparison and elimination bounds of~\cite{W,V,ACH} (Section~\ref{sec:inputs}).
+\begin{enumerate}
+\item \emph{(Six-exponential bound).} We have
+\begin{equation}\label{eq:six-exp}
+  c_0 \le \max\bigl\{T_6\bigl(65536(n+2)\bigr),\, \rad(a_0 b_0 c_0)^{1+\eta}\bigr\}.
+\end{equation}
+\item \emph{(Insufficiency of Taylor rank alone).} If we alter only the transported Taylor-column rank bound in~\cite[(5.13)--(5.14)]{V}, we do not remove an exponential level. Even when we omit that rank cost completely, we still have $\rho^{-1}, \zeta^{-1}, \gamma^{-1}$, and aperture costs in the threshold lemma, each of which is already a power of $L$.
+\item \emph{(Exact five-level bridge).} Fix $m = 2$, $s = 2^{15000N}$, $A = s^6$, and $P = p^{s-1}$. Suppose the nonzero auxiliary polynomial from the contact system satisfies~\cite[(6.7)]{V} at arbitrarily large certificate primes $p \equiv 1 \pmod{4}$ with derivative budget $4sP$, $\deg B_{\mathrm{el}} \le 2^{s^3}$, and $\deg R_\alpha \le 2^{s^3} P$ for every $R_\alpha$. When we set $L = 2^{s^3}$ and $B = 2^{s^{14}}$, we remove one exponential level and obtain
+\begin{equation}\label{eq:five-exp}
+  c_0 \le \max\bigl\{T_5\bigl(262144(n+2)\bigr),\, \rad(a_0 b_0 c_0)^{1+\eta}\bigr\}.
+\end{equation}
+\end{enumerate}
+\end{maintheorem}
+
+Next we examine how far restricted Witt-vector support lowers the elimination degree of~\cite[Lemma~6.3]{V}. Working over $\overline{\FF}_p$, we assign slot $j$ weight $p^j$ for both degree and invariant derivative weight in length-$s$ Witt vectors, and we put $P := p^{s-1}$ and $q_i := p^{s-1-i}$.
+
+\begin{maintheorem}[Restricted-digit elimination, confluent Vandermonde windows, and lower bounds]\label{thm:elimination}
+Fix $s \ge 2$, $m \ge 1$, and $a \ge 1$, and take $p$ sufficiently large in terms of $s, m$, and $a$.
+\begin{enumerate}
+\item \emph{(Single-exponential elimination over cyclic digit intervals).} Let $0 \neq f$ have weighted degree $\le aP$ in $m$ length-$s$ Witt vectors. We mark the base of each vector exceptional, allow further exceptions among slots $1, \dots, s-2$, and let $g$ count all marked slots across the $m$ vectors. Set $U := (2a)^{2^g}$. Suppose that at every remaining slot $i \in \{1, \dots, s-2\}$, the base-$p$ digit at position $s - 2 - i$ of every exponent in $f$ lies in a fixed cyclic interval of length $L_i \le p/U^2$. In particular, this holds when every exponent $e$ at slot $i$ satisfies $e \bmod q_i < (q_i/p)/U$, or lies in any cyclic translate of that interval; in both cases the digit takes at most $2$ cyclic values. Then we have an elimination identity
+\begin{equation}\label{eq:elim-id}
+  B_{\mathrm{el}}(X_0^P) = \sum_{\wt(\alpha) \le 2msP} R_\alpha\,\partial^{[\alpha]} f, \qquad B_{\mathrm{el}} \neq 0,
+\end{equation}
+with the same derivative budget $2msP$ and with
+\begin{equation}\label{eq:elim-bounds}
+  \deg B_{\mathrm{el}} \le U, \qquad \max_\alpha \deg R_\alpha \le m(s-1)(U+1)P.
+\end{equation}
+At $m = 2$, $a = 2s^6$, and $g \le 2\lfloor\log_2 s\rfloor$, both normalized degrees in~\eqref{eq:elim-bounds} are strictly below $2^{s^3}$ for the $s$ of Theorem~\ref{thm:six-exp}.
+\item \emph{(Exact single-step confluent Vandermonde threshold).} For odd $p$, let $z$ be the penultimate slot, $Y$ the last slot, $D_h$ the invariant Hasse derivative of order $h$ in $z$, and $S \subseteq \{0, \dots, p-1\}$ a finite set. Put $F = \sum_{\rho \in S} z^\rho G_\rho(z^p, Y)$ with $\deg_Y G_\rho \le d_\rho < p$ and $N_{\mathrm{tot}} := \sum_{\rho \in S} (d_\rho + 1) \le p$. Fix $\rho_* \in S$ and $d_* := d_{\rho_*}$. An identity valid for all such $F$,
+\begin{equation}\label{eq:confluent-id}
+  z^{\rho_* + p d_*} [Y^{d_*}] G_{\rho_*} = \sum_{0 \le h \le H_{\mathrm{deg}}} c_h z^h D_h F \qquad (H_{\mathrm{deg}} < p),
+\end{equation}
+with scalars $c_h$ independent of $F$, exists if and only if $H_{\mathrm{deg}} \ge N_{\mathrm{tot}} - 1$.
+\item \emph{(Necessary exceptions for three-contact polynomials).} Under condition~(a) of~\cite[Lemma~3.2]{W} for $(X,Y)$, $(Y,X)$, and $(X+Y,Y)$ with $T_0 = 2A$ and $b_0 := (1 + \varepsilon/2)A$, let $k$ count the exceptional positive slots among $1, \dots, s-2$ of one vector. Under the digit restriction of part~(1), we must have
+\begin{equation}\label{eq:nec-exc}
+  \frac{1}{2} \le 2^{k+1}\,\frac{\varepsilon A + 2s}{b_0}.
+\end{equation}
+Thus $k \ge \log_2(b_0/(4(\varepsilon A + 2s)))$ per vector. At $k = 0$, the inequality~\eqref{eq:nec-exc} holds already under $e \bmod q_i < q_i/p$, which is impossible whenever $b_0 > 4(\varepsilon A + 2s)$ (in particular at the scales of Theorem~\ref{thm:six-exp}).
+\item \emph{(General elimination lower bound).} For $a \ge 2ms + 1$, put $k_0 := 2ms + 1$, $g_0 := \lfloor a/k_0 \rfloor$, and $S_{g_0} := \sum_{t=1}^{g_0} t^{s-1}$. For every sufficiently large $p$, there exists $0 \neq f$ of weighted degree $\le aP$ such that every identity~\eqref{eq:elim-id} forces $\deg B_{\mathrm{el}} \ge S_{g_0} - 1$.
+\end{enumerate}
+\end{maintheorem}
+
+Our next theorem shows that reweighting or digit-restricting the contact grid cannot break the harmonic dependence $\log s \gtrsim 1/\varepsilon$ of fourth-moment concentration.
+
+\begin{maintheorem}[Harmonic fluctuation lower bounds on transfer-closed grids]\label{thm:harmonic}
+Set $m' := s - 1$ and $h := \sum_{i=1}^{m'} 1/i$. Let $x_i := p^i I_{X,i}/D_0$ ($1 \le i \le m'$) be the normalized positive masses of one Witt vector, and put $Z := \sum_{i=1}^{m'} x_i$.
+\begin{enumerate}
+\item \emph{(Continuous grids and squaring-monotone energies).} Take a bounded measurable region of positive volume, possibly with extra coordinates. Suppose it is closed under decreasing $x_1$ and under the transfer
+\begin{equation}\label{eq:transfer}
+  (x_1, x_j) \longmapsto (x_1 + j t,\, x_j - t), \qquad 0 \le t \le x_j,\quad 2 \le j \le m'.
+\end{equation}
+Under uniform volume, for every real center $\nu$, we have
+\begin{equation}\label{eq:harmonic-cont}
+  \|Z - \nu\|_4 \ge \sd(Z) \ge \frac{\EE[Z]}{\sqrt{3}\,h}.
+\end{equation}
+In addition, every positive linear energy $\sum_{j=1}^{m'} w_j x_j$ that stays termwise nonincreasing under squaring in~\cite{W} obeys $w_{i+j} \ge w_i + w_j$ for $i, j \ge 1$ with $i+j < s$. Hence $w_j \ge j w_1$, so every energy simplex and every intersection of energy half-spaces obeys~\eqref{eq:transfer}.
+\item \emph{(Discrete digit-restricted grids).} Suppose a finite grid of exponent tuples is downward closed in the $X$-exponents and admits transfer from exponent $k$ in slot $j$ to $r$, adding $C_j(k-r)$ to slot~$1$ with $C_j := j p^{j-1}$, whenever every base-$p$ digit of $r$ is at most the corresponding digit of $k$. Then, uniformly in $p$,
+\begin{equation}\label{eq:harmonic-disc}
+  \|Z - \nu\|_4 \ge \sd(Z) \ge \frac{\EE[Z]}{32\sqrt{3}\,h}.
+\end{equation}
+\end{enumerate}
+\end{maintheorem}
+
+We then analyze the later comparison rungs of~\cite{V} at fixed endpoint-rank and position-wire requirements. Here we write $n$ for the channel count, $W_0 := \binom{s+2}{3}$, $H = \log c_0$, and $H_{\mathrm{obs}} = (C+1)H$.
+
+\begin{maintheorem}[Structural lower bounds for endpoint-rank and position comparisons]\label{thm:endpoint-pos}
+Consider the endpoint packets of~\cite[\S4.2, pp.~20--21]{V} with $W = W_0$, $L_0 = 4s^2$, $A_{\mathrm{mom}} = a q$, $d = \lfloor A_{\mathrm{mom}} \rfloor + 1$, and $P = p^{s-1}$.
+\begin{enumerate}
+\item \emph{(Central-moment rank reduction and translation height wall).} Fix $q \ge 12$, $0 < a \le 1/4$, $0 < \alpha \le 1/(4W)$, $\alpha A_{\mathrm{mom}} \ge 4$, $\delta \le 2\alpha^{4W}$, two lists of $D$ masks with integer central entries $x_j$ and $y_i$, and an invertible rational $D \times D$ matrix $R$. Set $J_{\mathrm{in}} := \operatorname{diag}(J_{x_j})$, $J_{\mathrm{out}} := \operatorname{diag}(J_{y_i})$, and $S := R \otimes I_d$, where $J_x$ shifts the first $d$ powers of $Z = X^P$ modulo $(Z - x)^d$. If the endpoint discrepancy $(R \otimes I_V) F^- - F^+(R \otimes I_b)$ has rank $\le \delta D b$ at arbitrarily large primes $p$, then over $\QQ$,
+\begin{equation}\label{eq:rank-q}
+  \rk\bigl(S J_{\mathrm{in}}^{2q} - J_{\mathrm{out}}^{2q} S\bigr) \le 3\alpha D d.
+\end{equation}
+If $|x_j| \le M$, $|y_i - y| \le M$ ($M \ge 1$), and $Y := |y| \ge (16M)^8$, then the local log-plus entry height $h(R)$ satisfies
+\begin{equation}\label{eq:height-wall}
+  h(R) + \log D \ge \frac{q \log Y}{24\alpha}.
+\end{equation}
+\item \emph{(Position-wire and placewise-norm height walls).} In the width-$w$, activation-distance-$s_A$ configuration of~\cite{V} with $e_{\mathrm{gap}} := w - s_A > 0$, comparing the ordinary-sum ceiling on $Y_*$ against full wire charges on the word $X_m$ requires
+\begin{equation}\label{eq:wire-gap}
+  e_{\mathrm{gap}} \log m > s_A n \log(d_V/b),
+\end{equation}
+which forces $m > 2^n$. Placewise negativity requires $(m-1) h_2(U) < 6 T H_{\mathrm{obs}}$. For any nonzero rational helper stack with $D \ge 2$ and $T \le 2 H_{\mathrm{obs}}$, we obtain $H_{\mathrm{obs}}^2 > (m-1) n \log D / 24$ and hence $H_{\mathrm{obs}} \ge 2^{n/3}$ for $n \ge 24$. For the literal integer Taylor helpers of~\cite{V} with $j_0 = \lfloor\lfloor \rho T\rfloor/2\rfloor \ge \rho T/3$ and $L_a \ge 4\lfloor \rho T\rfloor$, we obtain
+\begin{equation}\label{eq:taylor-wall}
+  H_{\mathrm{obs}} > \frac{(m-1)\rho\log 2}{18}
+\end{equation}
+without restricting $T$.
+\item \emph{(Six-exponential scale lock).} Retain the scales $s = 2^{15000N}$, $L = 2^{2^{s^2}}$, $B = 2^{2^{s^4}}$, $C = L^{100}$, $\rho = \zeta = L^{-200}$, $\gamma = 1/(40000(C+4))$, and $a = \rho\gamma/4$, together with signed-digit labels, $H_{\mathrm{obs}} \le T \le 2 H_{\mathrm{obs}}$, $q = \lfloor T/(\gamma n)\rfloor$, $\log D \le H_{\mathrm{obs}}$, \cite{V}'s equal-fiber masks and target transport bounds~\cite[(4.4)--(4.5)]{V}, and the endpoint-rank, full-wire, and placewise requirements above. Even without imposing the prime windows or explicit $K, H_{\mathrm{obs}}$ lower bounds of~\cite[Appendix~A]{V}, we must have
+\begin{equation}\label{eq:scale-lock}
+  K \ge \exp\!\Bigl(\frac{\lambda B}{4 W_0}\Bigr) \ge \exp(\sqrt{B}), \qquad H_{\mathrm{obs}} \ge 2^{n/3}, \qquad n \ge K,
+\end{equation}
+where $\lambda := 1/(128 s W_0)$. In particular, $c_0 \ge 2^{2^{\exp(\sqrt{B})/4}}$ still keeps six nested exponentials in $N$.
+\end{enumerate}
+\end{maintheorem}
+
+Next we show that bounded-read-set multilinear decoders collapse completely to probe-only linear separators.
+
+\begin{maintheorem}[Collapse of fixed small-read-set multilinear decoders]\label{thm:decoder}
+Fix the output masks in~\cite{V} and put $t := \lfloor \beta n \rfloor$. Suppose a multilinear decoder satisfies the decoder identity~\cite[Proposition~4.1, (4.6), pp.~19--20]{V} and is a sum of maps, where each summand reads the full vector in a fixed subset $J$ of at most $t$ channels independent of the inputs and reads only the common projection $\pi$ on the other channels. Then we obtain a probe-only linear map $L$ satisfying
+\begin{equation}\label{eq:probe-sep}
+  L S_1 = I, \qquad L D_i = 0 \quad \text{for every helper } i.
+\end{equation}
+Thus $S_1$ is injective, and $\im S_1$ meets the sum of all helper images trivially. In the other direction, whenever we have such a map $L$, we do not need the position test: copying the position tag from $M$ to $A$ builds the ideal tested tensor at cost at most $(|MA| + |AT_0| - |MT_0|)\log m < s_A \log m$.
+\end{maintheorem}
+
+Finally, we close the restricted-window contact question by proving that every restricted-window contact space generates strictly more distinct nonzero forbidden output positions than unknowns.
+
+\begin{maintheorem}[Forbidden-position surplus in restricted-window contact spaces]\label{thm:forbidden}
+Take the two-vector contact space of~\cite[Lemma~3.2]{W} with $N_0 := n + 2 \ge 2$, $s = 2^{15000 N_0}$, $\varepsilon = 1/(64 N_0)$, $A = s^6$, $P = p^{s-1}$, $D_0 = 2AP$, $Q_i := P/p^i$, and upper bound $2A(2s-1)\nu/h$ on energy divided by $P$ ($\nu = 1/2 - \varepsilon/10$). Allow at most $g \le 2\lfloor\log_2 s\rfloor$ exceptional slots in total, including both bases. At every nonexceptional positive slot $i \in \{1, \dots, s-2\}$ on either vector, restrict the digit $\lfloor a_i / Q_{i+1}\rfloor \bmod p$ to an arbitrary nonempty subset of size $L_i \le p/s^5$. Let $V_{\mathrm{win}}$ be the span of the allowed monomials under the degree and energy bounds, and call an output position after $X = Z - Y$ \emph{forbidden} if its $Z$-degree is strictly below $(1 - \varepsilon/2)AP$. Then, for all sufficiently large $p$, the number of distinct forbidden positions receiving a nonzero coefficient from at least one source monomial in $V_{\mathrm{win}}$ satisfies
+\begin{equation}\label{eq:forb-surplus}
+  B_{\mathrm{pair}}^{2s-4} R \prod_{\mathrm{pairs}} \frac{p-1}{4 L_i} \ge B_{\mathrm{pair}}^{2s-4} R \Bigl(\frac{s^5}{5}\Bigr)^b > R (2A + 1)^{2s} \ge \dim V_{\mathrm{win}},
+\end{equation}
+where $B_{\mathrm{pair}} := \lfloor A/(1000 h s)\rfloor$, $b \ge 0.48s$ counts disjoint adjacent pairs with even restricted lower slot $i \ge 2$, and $R := \prod R_i$ is the product of the $2s$ permitted remainder counts modulo $Q_i$.
+\end{maintheorem}
+
+\subsection{Inputs and tower scales}\label{sec:inputs}
+
+We work inside the rational framework of~\cite{W,V,ACH} at the December~11, 2026 revision listed in the bibliography. We use the contact bounds of~\cite{W}, the degree and comparison steps of~\cite[\S\S3--6 and Appendix~A]{V}, and~\cite[Theorem~A.1(1)--(3)]{ACH}. All logarithms are natural unless we write a base. Whenever the radical bound $c_0 \le \rad(a_0 b_0 c_0)^{1+\eta}$ fails, we have
+\[
+  R < \Bigl(1 - \frac{1}{N}\Bigr) H.
+\]
+In Table~\ref{tab:scales}, we list the six parameter levels from~\cite[Appendix~A]{V}. Notice that $L$ and $B$ are at the same two exponential levels above $s$, so we do not count them as separate levels.
+
+\begin{table}[t!]
+\centering
+\caption{The six exponential levels linking $N = n + 2$ to $c_0$ in~\cite[Appendix~A]{V}, together with the Level-1 reduction proved in Section~\ref{sec:six-exp}.}\label{tab:scales}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Level} & \textbf{Parameter scale} & \textbf{Role in the rational tower} \\
+\midrule
+Level 1 & $s = 2^{15000N}$ (prior $2^{10^{10}N}$), $A = s^6$ & Reciprocal harmonic sum $h = \sum_{j=1}^{s-1} 1/j$ controls fourth-moment concentration (\cite{W}, \S\ref{sec:six-exp}). \\
+Levels 2--3 & $L = 2^{2^{s^2}}$, $B = 2^{2^{s^4}}$ & Determinant elimination starts at $2A$ and iterates $u \mapsto u(1+u)$ up to $2(s-1)$ times~\cite[Lemma~6.3]{V}; $B$ dominates a power of $L$. \\
+Level 4 & $K = 2^{B^5}$, $Q = K^2$, $n_{\mathrm{ch}} = K^{20}$, $X = n_{\mathrm{ch}} B$ & Digit length and channel count absorb large interpolation heights~\cite[Lemma~5.4]{V}. \\
+Level 5 & $H > 2^{X^3}$ & Helpers of log size $\exp(-400X) H_{\mathrm{obs}}$ still supply enough distinct primes~\cite[Appendix~A]{V}. \\
+Level 6 & $c_0 = \exp H$ & Bounds the integer $c_0$ itself via $T_6(65536N)$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Fourth-moment exceptional tails and the six-exponential bound}\label{sec:six-exp}
+
+Here we prove Theorem~\ref{thm:six-exp}. The factor-$10^{10}$ gain in the top argument comes from one change: we retain the exact indicator functions inside the fourth-moment tail bound of~\cite[Lemma~3.2]{W} instead of replacing them by coarse moment bounds.
+
+\begin{proof}[Proof of Theorem~\ref{thm:six-exp}(1)]
+We set $E := 64N$, $\varepsilon := 1/E$, $s := 2^{15000N}$, and $A := s^6$. In~\cite[Lemma~3.2]{W}, we take $T_0 := 2A$ and $D_0 := T_0 p^{s-1}$, keeping the positive-part grid estimate unchanged. Write $h := \sum_{j=1}^{s-1} 1/j$ for the harmonic sum, put $\nu := 1/2 - \varepsilon/10$, and let $x, y \ge 0$ denote the absolute deviations of the two normalized positive-slot degrees from $\nu$. Since $h > \log s = 15000N \log 2$, the grid fourth-moment bound of~\cite{W} yields
+\begin{equation}\label{eq:fourth-mom}
+  \max\bigl(\|x\|_4,\, \|y\|_4\bigr) \le \Delta := \frac{4}{h}, \qquad
+  \frac{\Delta}{\varepsilon} \le \frac{4 \cdot 64 N}{15000 N \log 2} = \frac{256}{15000 \log 2} < \frac{1}{40}.
+\end{equation}
+Since $N \ge 2$, we have $\varepsilon \le 1/128 < 1/100$ and $1/D_0 \le \varepsilon/100$. By Markov's inequality on fourth powers, the event $\{x \le 0.06\varepsilon \text{ and } y \le 0.06\varepsilon\}$ holds with grid probability at least $1 - 2(1/40)^4/(3/50)^4 = 1 - 2(5/12)^4$. On that event, the remaining total degree fraction is at least $1 - 2(\nu + 0.06\varepsilon) = 0.08\varepsilon$, so the two base powers up to $0.04\varepsilon D_0$ vary independently. When we include the zeroth power as well, we find that the candidate polynomial space has dimension at least
+\begin{equation}\label{eq:cand-dim}
+  \bigl(1 - 2(5/12)^4\bigr)\cdot 0.04^2 \varepsilon^2 M_+ D_0^2 > 0.0014\,\varepsilon^2 M_+ D_0^2,
+\end{equation}
+where $M_+$ counts the positive-part grid points as in~\cite{W}.
+
+We now retain the exact support indicators in the two exceptional counts of~\cite{W}. The first exceptional count vanishes unless $x \ge 0.15\varepsilon$. The second vanishes unless $x \ge 0.75\varepsilon$, where after the first exclusions we have exponent count $e \le 4x/(3\varepsilon)$ and at most $(\varepsilon + y)D_0$ complementary base exponents. In the second count, $x$ denotes the post-substitution deviation on the same positive-part grid. When we divide by $M_+ D_0^2$, the exceptional count for a single system is at most
+\begin{align}
+  \EE_{\mathrm{grid}}\!\Bigl[x(\varepsilon + x + y)\,\mathbf{1}_{x \ge 0.15\varepsilon}
+    &+ \frac{2x^2}{\varepsilon}(\varepsilon + y)\,\mathbf{1}_{x \ge 0.75\varepsilon}\Bigr] \nonumber \\
+  &\le \bigl(0.15^{-3} + 2\cdot 0.15^{-2} + 2\cdot 0.75^{-2} + 2\cdot 0.75^{-1}\bigr)\frac{\Delta^4}{\varepsilon^2}
+   < 392\,\frac{\Delta^4}{\varepsilon^2}.\label{eq:tail-392}
+\end{align}
+On $\{x \ge 0.15\varepsilon\}$, we use $x \le x^4/(0.15\varepsilon)^3$, $x^2 \le x^4/(0.15\varepsilon)^2$, and $xy \le x^3 y/(0.15\varepsilon)^2$. On $\{x \ge 0.75\varepsilon\}$, we use $x^2 \le x^4/(0.75\varepsilon)^2$ and $x^2 y \le x^3 y/(0.75\varepsilon)$. We then apply H\"older's inequality to $\EE[x^3 y] \le \|x\|_4^3 \|y\|_4 \le \Delta^4$, and we arrive at~\eqref{eq:tail-392}. These counts cover all integer powers without changing the list of tested coefficients. When we sum~\eqref{eq:tail-392} across all three contact systems, the total cost is at most
+\[
+  3 \cdot 392\,\Bigl(\frac{\Delta}{\varepsilon}\Bigr)^4\,\varepsilon^2 M_+ D_0^2
+  < \frac{1176}{40^4}\,\varepsilon^2 M_+ D_0^2 < 0.00046\,\varepsilon^2 M_+ D_0^2 < 0.0014\,\varepsilon^2 M_+ D_0^2.
+\]
+Thus a common nonzero auxiliary polynomial exists without needing the $1/100$ per-system margin of~\cite[Appendix~A]{V}.
+
+Next we rerun the rational specialization of~\cite[Appendix~A]{V} with the exact same formulas for $L, B, K, Q, n_{\mathrm{ch}}, X$ from Table~\ref{tab:scales} at our smaller $s = 2^{15000N}$. We check four inequalities:
+\begin{enumerate}
+\item In units of $A$, the loss from~\cite[Appendix~A]{V} is at most $20/E + 3/A < 1/(2N)$. All powers stay $\le 2E$, and we have $(2E + s)(4s + 1) < \varepsilon A$ for $N \ge 2$. Hence the contact step applies for large $p$, with~\eqref{eq:tail-392} replacing the prior count.
+\item From the determinant recursion, we find $D_{\max} = (4A)^{2^{2s}}$ and $2s(D_{\max} + 2) < L$. All remaining checks in the elimination and comparison steps use $L$ only through this degree budget together with
+\[
+  L > 12 E^2 A, \qquad 4 L^{-8} < \frac{1}{2E}, \qquad K > L^{1000}, \qquad H > 2^{X^3}.
+\]
+Each of these four inequalities holds directly.
+\item With $C = L^{100}$, $\delta = L^{-20}$, $\rho = \zeta = L^{-200}$, and $M_{\mathrm{thr}} = L^{s^{10}}$, the $s$-dependent constants $3 s^3 2^s$, $4s^2$, and $W_0 \le s^3$ sit far below $L$. Since $2^{s^4} > 1000 s^{10}\cdot 2^{s^2}$, both $C_{\dim} \le L^{s^5}$ and $B > M_{\mathrm{thr}}^{1000}$ hold, and the mark-lift count $2^{6E} s < L$ holds with wide margin.
+\item Finally, we set $z := 65536N$. Since $s^4 + 3 = 2^{60000N} + 3 < 2^{65536N} = T_1(z)$ and both $X^3$ and $T_4(z)$ are integers, we have
+\[
+  B^6 < 2^{2^{s^4 + 3}} < T_3(z), \qquad
+  X^3 = B^3 K^{60} < 2^{B^6} < T_4(z), \qquad
+  2^{X^3} \le \frac{T_5(z)}{2} < \log T_6(z).
+\]
+Hence when $c_0 > T_6(65536(n+2))$, we have $H > 2^{X^3}$ and therefore $R \ge (1 - 1/N)H$, which proves~\eqref{eq:six-exp}. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:six-exp}(2)--(3)]
+In part~(2), the constant $C_{\dim}$ enters~\cite[(5.13)--(5.14)]{V} separately from the threshold lemma. Even if we omit the Taylor-rank term completely, we still have $\rho^{-1}$, $\zeta^{-1}$, $\gamma^{-1}$, and the aperture costs inside the threshold step. Since every one of them is already a power of $L$, altering the Taylor-column rank alone leaves all six levels in place.
+
+For part~(3), suppose our chosen auxiliary polynomial satisfies~\cite[(6.7)]{V} at arbitrarily large certificate primes $p \equiv 1 \pmod{4}$ with derivative budget $4sP$, $\deg B_{\mathrm{el}} \le 2^{s^3}$, and $\deg R_\alpha \le 2^{s^3} P$. We set $L := 2^{s^3}$ and $B := 2^{s^{14}}$, and we leave the formulas for $K, Q, n_{\mathrm{ch}}, X$ unchanged. The assumed bounds on both degrees replace the whole determinant-recursion estimate in step~(2), including the bound on the sum of multiplier costs. We verify the remaining inequalities in steps~(1)--(3) directly. In particular, $B > M_{\mathrm{thr}}^{1000}$ reduces to $s^{14} > 1000 s^{13}$, which holds since $s = 2^{15000N} \gg 1000$, and we still have $3 s^3 2^s < L$ and $2^{6E} s < L$. Putting $z := 262144N$ and using $s^{14} = 2^{210000N}$, we obtain
+\[
+  6 s^{14} < T_1(z), \qquad B^6 < T_2(z), \qquad X^3 < T_3(z), \qquad 2^{X^3} < \log T_5(z).
+\]
+This proves~\eqref{eq:five-exp}. Even if we cut the number of repeated squarings $2(s-1)$ to a fixed positive fraction of $s$, we still have two exponentials in $s$. Hence, to save a full exponential level, we either remove an entire exponential from the degree bound or shrink $s$ itself to a polynomial $(64N)^c$ at the contact stage.
+\end{proof}
+
+\section{Witt carry inversion, confluent Vandermonde windows, and elimination bounds}\label{sec:elimination}
+
+In this section we prove Theorem~\ref{thm:elimination}. Throughout, we work over $\overline{\FF}_p$ for sufficiently large $p$ after we fix $s \ge 2$, $m \ge 1$, and $a \ge 1$. Figure~\ref{fig:quant-barriers} compares our cyclic-interval bound $U = (2a)^{2^g}$ against the double-exponential Wronskian scale $2^{2^{2s}}$ (matching $D_{\max} = (4A)^{2^{2s}}$), the five-level target $2^{s^3}$, and the general lower bound $S_{g_0} - 1$, alongside the forbidden-position surplus of Theorem~\ref{thm:forbidden}.
+
+\begin{figure}[t!]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \begin{scope}[yshift=5.65cm]
+    \node[anchor=west, font=\scriptsize\bfseries] at (0.0, 4.70) {(a) Elimination degree scaling ($m = 2$, $a = 2s^6$): Wronskian vs.\ $2^{s^3}$ bridge};
+
+    \draw[gray!25, thin] (2.2, 0.85) grid[xstep=2.9, ystep=0.825] (13.8, 4.15);
+    \fill[priorpale!55] (2.2, 0.85) -- (2.2, 1.675) -- (13.8, 3.325) -- (13.8, 0.85) -- cycle;
+
+    \draw[barred, ultra thick, dashed] plot[smooth] coordinates {
+      (2.200, 1.950) (3.896, 2.500) (5.100, 3.050) (6.034, 3.600) (6.796, 4.150)
+    };
+    \fill[barred] (2.200, 1.950) circle (2.2pt);
+    \fill[barred] (5.100, 3.050) circle (2.2pt);
+
+    \draw[amberline, ultra thick] (2.2, 1.675) -- (13.8, 3.325);
+    \foreach \x/\y in {2.2/1.675, 5.1/2.088, 8.0/2.500, 10.9/2.913, 13.8/3.325} {
+      \fill[amberline] (\x, \y) circle (2.2pt);
+    }
+
+    \draw[newdark, very thick, dash dot] plot coordinates {
+      (2.2, 1.924) (5.1, 2.269) (8.0, 2.596) (10.9, 2.913) (13.8, 3.222)
+    };
+    \foreach \x/\y in {2.2/1.924, 5.1/2.269, 8.0/2.596, 10.9/2.913, 13.8/3.222} {
+      \fill[white] (\x, \y) circle (2.2pt);
+      \draw[newdark, thick] (\x, \y) circle (2.2pt);
+    }
+
+    \draw[navy, very thick] plot coordinates {
+      (2.2, 1.547) (5.1, 1.780) (8.0, 1.981) (10.9, 2.167) (13.8, 2.342)
+    };
+    \foreach \x/\y in {2.2/1.547, 5.1/1.780, 8.0/1.981, 10.9/2.167, 13.8/2.342} {
+      \fill[navy] (\x, \y) circle (2.2pt);
+    }
+
+    \node[anchor=west, fill=white, inner sep=1.5pt, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=barred!90!black] at (7.05, 3.92) {Unrestricted Wronskian ($2^{2^{2s}}$: exits plot at $s = 12$)};
+    \node[anchor=west, fill=white, inner sep=1.5pt, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=amberline!90!black] at (7.10, 3.45) {Five-level bridge $2^{s^3}$ (Thm.~\ref*{thm:six-exp}(3))};
+    \node[anchor=west, align=left, fill=priorpale!55, inner sep=1.2pt, font=\fontsize{5.2}{6.0}\selectfont\bfseries, text=newdark] at (10.35, 2.62) {Window $U = (4s^6)^{2^g}$\\($g = 2\log_2 s$; $\le 2^{s^3}$, $s \ge 32$)};
+    \node[anchor=west, fill=priorpale!55, inner sep=1.5pt, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=navy] at (6.65, 1.25) {General lower bound $S_{g_0} - 1 \sim (a/(4s+1))^s/s$ (Thm.~\ref*{thm:elimination}(4))};
+
+    \draw[->, thick] (2.2, 0.85) -- (14.15, 0.85);
+    \draw[->, thick] (2.2, 0.85) -- (2.2, 4.42);
+    \foreach \lbl/\x in {$4$/2.2, $8$/5.1, $16$/8.0, $32$/10.9, $64$/13.8} {
+      \draw[thick] (\x, 0.85) -- (\x, 0.72);
+      \node[anchor=north, font=\fontsize{5.9}{6.7}\selectfont] at (\x, 0.68) {\lbl};
+    }
+    \foreach \lbl/\y in {$0$/0.85, $6$/1.675, $12$/2.50, $18$/3.325, $24$/4.15} {
+      \draw[thick] (2.2, \y) -- (2.06, \y);
+      \node[anchor=east, font=\fontsize{5.9}{6.7}\selectfont] at (2.00, \y) {\lbl};
+    }
+    \node[anchor=north, font=\fontsize{6.0}{6.8}\selectfont, text=black!75] at (8.0, 0.22) {Witt vector length $s$ (log scale)};
+    \node[rotate=90, anchor=south, font=\fontsize{6.0}{6.8}\selectfont, text=black!75] at (1.10, 2.50) {$\log_2\log_2(\deg B_{\mathrm{el}})$};
+  \end{scope}
+
+  \draw[gray!45, thin] (0.0, 5.20) -- (14.15, 5.20);
+
+  \begin{scope}[yshift=0.0cm]
+    \node[anchor=west, font=\scriptsize\bfseries] at (0.0, 4.65) {(b) Restricted-window contact barrier (Thm.~\ref*{thm:forbidden}): forbidden vs.\ $\dim V_{\mathrm{win}}$};
+
+    \foreach \gx in {2.2, 6.067, 9.933, 13.8} {
+      \draw[gray!25, thin] (\gx, 0.85) -- (\gx, 4.05);
+    }
+    \foreach \gy in {0.85, 1.917, 2.983, 4.05} {
+      \draw[gray!25, thin] (2.2, \gy) -- (13.8, \gy);
+    }
+
+    \fill[softred!90] (11.673, 3.005) -- (13.8, 3.299) -- (13.8, 3.005) -- cycle;
+    \fill[pattern=north east lines, pattern color=barred!45] (11.673, 3.005) -- (13.8, 3.299) -- (13.8, 3.005) -- cycle;
+
+    \draw[navy, ultra thick, dashed] (2.2, 3.005) -- (13.8, 3.005);
+    \draw[barred, ultra thick] (2.2, 1.701) -- (13.8, 3.299);
+    \fill[barred] (13.027, 3.192) circle (2.8pt);
+    \draw[barred, dotted, thick] (13.027, 0.85) -- (13.027, 3.192);
+
+    \node[anchor=south west, fill=white, inner sep=1.8pt, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=navy] at (2.35, 3.12) {Upper bound on $\dim V_{\mathrm{win}}/R$: $(2A+1)^{2s} \le s^{12.02s}$};
+    \node[anchor=north west, fill=white, inner sep=1.8pt, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=barred!90!black] at (2.40, 1.56) {Forbidden positions $/R \ge s^{(9.80 + 4.99\,b/s)s - 19.6}$ (carry injection)};
+    \node[anchor=east, align=center, fill=white, draw=barred, thick, rounded corners=1.5pt, inner sep=2.2pt, font=\fontsize{5.7}{6.5}\selectfont\bfseries, text=barred!90!black] at (13.70, 3.74) {Guaranteed surplus at $b/s \ge 0.48$:\\$12.195s > 12.02s$ (blocks row counting)};
+
+    \draw[->, thick] (2.2, 0.85) -- (14.15, 0.85);
+    \draw[->, thick] (2.2, 0.85) -- (2.2, 4.32);
+    \foreach \lbl/\x in {$0.20$/2.2, $0.30$/6.067, $0.40$/9.933, $0.48$/13.027, $0.50$/13.8} {
+      \draw[thick] (\x, 0.85) -- (\x, 0.72);
+      \node[anchor=north, font=\fontsize{5.8}{6.6}\selectfont] at (\x, 0.68) {\lbl};
+    }
+    \foreach \lbl/\y in {$10.0$/0.85, $11.0$/1.917, $12.0$/2.983, $13.0$/4.05} {
+      \draw[thick] (2.2, \y) -- (2.06, \y);
+      \node[anchor=east, font=\fontsize{5.9}{6.7}\selectfont] at (2.00, \y) {\lbl};
+    }
+    \node[anchor=north, font=\fontsize{6.0}{6.8}\selectfont, text=black!75] at (8.0, 0.22) {Fraction $b/s$ of Witt slots paired into disjoint adjacent blocks};
+    \node[rotate=90, anchor=south, font=\fontsize{6.0}{6.8}\selectfont, text=black!75] at (1.10, 2.45) {Exponent coeff.\ of $s$ in $\log_s(\cdot/R)$};
+  \end{scope}
+\end{tikzpicture}%
+}
+\vspace{-4pt}
+\caption{Degree bounds and restricted-window barriers. In~(a), for $m = 2$ and $a = 2s^6$, the unrestricted Wronskian scale $2^{2^{2s}}$ leaves the frame at once, whereas our cyclic-interval bound $U = (4s^6)^{2^g}$ ($g = 2\log_2 s$) is at or below the five-level bridge $2^{s^3}$ for all $s \ge 32$ and well above the lower bound $S_{g_0} - 1$. In~(b), across $b \ge 0.48s$ disjoint adjacent pairs, we obtain strictly more forbidden positions than the unknown count $\dim V_{\mathrm{win}}$ for every residue set of size $L_i \le p/s^5$.}\label{fig:quant-barriers}
+\end{figure}
+
+\subsection{Carry inversion and single-step confluent Vandermonde extraction}\label{sec:carry-vandermonde}
+
+We start from the length-two carry identity that eliminates the last Witt slot without squaring the degree. We fix $l \ge 2$ and set $P_l := p^{l-1}$. Let $Y$ be the last slot of a chosen vector, and let $z$ be its penultimate slot. Under a pure Witt increment of parameter $T$ supported in slot $l - 2$, the coordinate $z$ shifts to $z + T$, all other coordinates are fixed, and $Y$ shifts to $Y + C(z, T)$, where
+\[
+  C(z, T) := \frac{z^p + T^p - (z + T)^p}{p} = -\sum_{h=1}^{p-1} \frac{\binom{p}{h}}{p}\, z^{p-h} T^h.
+\]
+Since $\binom{p}{h}/p = \binom{p-1}{h-1}/h \equiv (-1)^{h-1}/h \pmod{p}$, substituting $T = z V$ yields
+\begin{equation}\label{eq:carry-log}
+  C(z, z V) = z^p c(V), \qquad c(V) \equiv -\log(1 + V) \pmod{(p, V^p)}.
+\end{equation}
+Thus $c(0) = 0$ and $c'(0) = -1$. Setting $W := c(V)$, we have the formal inverse
+\[
+  V = c^{-1}(W) \equiv \exp(-W) - 1 \pmod{W^p},
+\]
+and every denominator through order $p - 1$ is invertible in $\FF_p$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:elimination}(2)]
+We write $F = \sum_{\rho \in S} z^\rho G_\rho(z^p, Y)$ with $\deg_Y G_\rho \le d_\rho < p$, and we set $T = z V$. Modulo $V^p$, every power of $z^p$ is invariant under $z \mapsto z + z V$, whereas $Y$ shifts to $Y + z^p W$ by~\eqref{eq:carry-log}. Expanding $F(z + zV, Y + C(z, zV))$ in Hasse derivatives in $Y$, we obtain
+\[
+  \sum_{h=0}^{p-1} (z^h D_h F)\, V^h
+  \equiv \sum_{\rho \in S} \sum_{j=0}^{d_\rho} z^{\rho + p j}\, (1 + V)^\rho\, W^j\, G_\rho^{[j]}(z^p, Y) \pmod{V^p},
+\]
+where $G_\rho^{[j]}$ is the $j$-th ordinary Hasse derivative in $Y$.
+
+Next we substitute $1 + V \equiv \exp(-W) \pmod{W^p}$. Up to a triangular change of basis from $V$ to $W$ with $\pm 1$ on the diagonal, the right-hand matrix records the $W$-series coefficients of $W^j \exp(-\rho W)$. Its $(k, (\rho, j))$-entry is
+\[
+  M_{k,(\rho,j)} = \begin{cases}
+    (-\rho)^{k-j}/(k-j)! & \text{if } k \ge j, \\
+    0 & \text{if } k < j.
+  \end{cases}
+\]
+After row and column factorial scaling, this is the confluent Vandermonde evaluation matrix at the distinct nodes $-\rho$ ($\rho \in S$) with multiplicities $d_\rho + 1$. Since no nonzero polynomial of degree $< N_{\mathrm{tot}}$ vanishes to all these orders, the top $N_{\mathrm{tot}}$ rows are invertible whenever $N_{\mathrm{tot}} \le p$. Inverting this $N_{\mathrm{tot}} \times N_{\mathrm{tot}}$ block, we express $z^{\rho_* + p d_*} [Y^{d_*}] G_{\rho_*}$ in the form~\eqref{eq:confluent-id} with $H_{\mathrm{deg}} = N_{\mathrm{tot}} - 1$.
+
+For the reverse inequality, we evaluate~\eqref{eq:confluent-id} at $z = 1$ and $Y = 0$ on the monomials $F = z^\rho Y^j$ for $0 \le j \le d_\rho$. Changing variables to $W = -\log(1 + V)$, we rewrite the right side as a linear functional $\sum_{h \le H_{\mathrm{deg}}} b_h [W^h]$ on $W$-jets of order $\le H_{\mathrm{deg}}$. We define
+\[
+  Q(U) := \sum_{h \le H_{\mathrm{deg}}} \frac{b_h}{h!}\, U^h,
+\]
+so that the value of this functional on $W^j \exp(-\rho W)$ is $Q^{(j)}(-\rho)$. By~\eqref{eq:confluent-id}, $Q$ vanishes to order $\ge d_\rho + 1$ at each $-\rho$ ($\rho \neq \rho_*$) and to order $d_*$ at $-\rho_*$, while $Q^{(d_*)}(-\rho_*) \neq 0$. Counting zeros with multiplicity, we see that $\deg Q \ge N_{\mathrm{tot}} - 1$, and hence $H_{\mathrm{deg}} \ge N_{\mathrm{tot}} - 1$.
+\end{proof}
+
+When $S = \{0\}$, every exponent of $z$ is divisible by $p$. We write $F = \sum_{h=0}^d F_h Y^h$ of weighted degree $\le b P_l$ with $d \le b < p$. Extracting $[W^d]$ from $F(z + zV, Y + z^p W)$, we obtain the carry-inversion formula
+\begin{equation}\label{eq:carry-inv}
+  z^{p d} F_d = \sum_{h=0}^d [W^d]\bigl(c^{-1}(W)\bigr)^h \cdot z^h \cdot \partial^{[h e_z]} F.
+\end{equation}
+Here $z^{p d} F_d$ is nonzero and free of $Y$. Since $z^{pd}$ and $Y^d$ have equal weight, the weighted degree of $z^{pd} F_d$ is at most $b P_l$, and both derivative and multiplier weights are at most $d P_l / p$, with no squaring. Whenever $N_{\mathrm{tot}} \le p$ at common degree $d$, we apply~\eqref{eq:confluent-id} in the same way and extract a nonzero leading residue term of weighted degree $\le b P_l$ at weight $< P_l$, again without squaring.
+
+\subsection{Proof of parts (1), (3), and (4) of \texorpdfstring{Theorem~\ref{thm:elimination}}{Theorem 2}}\label{sec:elim-proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:elimination}(1)]
+We induct down on the Witt length $l = s, s-1, \dots, 2$, starting from $b = a$ with weighted degree $\le b P_l$. At each length $l$, we eliminate the last slot $Y$ of each vector in turn; we then take a nonzero Frobenius coefficient on the shorter $(l-1)$-tuple as in~\cite[Lemma~6.3]{V}.
+
+Suppose first that the penultimate slot $z$ is exceptional. We apply the Wronskian of~\cite[Lemma~6.3]{V} in $Y$ via $D := \partial_z - z^{p-1}\partial_Y$. Since $D^p = \partial_Y$, the derivatives $D^i F$ ($0 \le i \le d$) span the full degree-$d$ space over the field of the other variables. When we expand the determinant along a column replaced by the inputs, we obtain a nonzero $Y$-free polynomial: its derivative weights are at most $d P_l / p$, its multiplier degrees are at most $b(1 + b) P_l$, and we replace $b$ by $b(1 + b)$. Since $2 b(1 + b) \le (2b)^2$, after $g$ exceptional steps we bound the product $C$ of all Wronskian sizes $(d + 1)$ by
+\begin{equation}\label{eq:wronskian-prod}
+  C \le \frac{b}{a} \le (2a)^{2^g} = U.
+\end{equation}
+
+Next we track a nonexceptional slot $i \in \{1, \dots, s-2\}$ until it becomes penultimate after $r = s - 2 - i$ length steps. By assumption, the base-$p$ digit at place $s - 2 - i$ of every exponent in slot $i$ starts inside a cyclic interval of length $L_i \le p/U^2$. On the other slots,~\eqref{eq:confluent-id} is linear. At a Wronskian of size $d + 1$, when we sum $d + 1$ integer lifts we add at most $d$ from lower carries, so an enclosing cyclic interval grows by at most a factor $d + 1$. When we take a Frobenius coefficient, we remove the lowest base-$p$ digit and shift right with no borrow.
+
+Thus, once slot $i$ becomes penultimate, its residues modulo $p$ lie in a cyclic interval of length at most $C L_i \le U(p/U^2) = p/U$. Since $d + 1 \le b + 1 \le U$, we have
+\[
+  N_{\mathrm{tot}} \le |S|(d + 1) \le \frac{p}{U}\cdot U = p.
+\]
+Hence we apply Theorem~\ref{thm:elimination}(2) to this residue set $S \subseteq \{0, \dots, p - 1\}$, and we extract a nonzero $Y$-free polynomial of weighted degree $\le b P_l$ at weight $< P_l$, so $b$ is unchanged.
+
+Now suppose the stronger bound $e \bmod q_i < (q_i/p)/U$ holds. By the same count, after $r$ length steps we write every exponent in slot $i$ as
+\[
+  e = k\,\frac{q_i}{p^r} + \delta, \qquad 0 \le \delta < \frac{C q_i}{p U p^r}.
+\]
+When $r = s - 2 - i$, we have $q_i/p^r = p$ and hence $\delta < 1$, so we apply~\eqref{eq:carry-inv} directly. Any cyclic translate of an interval of length $< (q_i/p)/U \le q_i/p$ crosses at most one multiple of $q_i/p$. Thus its base-$p$ digit at place $s - 2 - i$ takes at most $2 \le p/U^2$ cyclic values, so we already cover it by our interval bound with the same $a$ and $U$. Alternatively, we may multiply by a shift monomial of exponent $< q_i$ and apply~\eqref{eq:carry-inv} directly; we then replace $a$ by $a' = a + m(s-2)$ and add degree $m(s-2)P$ to the multipliers.
+
+Finally, we sum the weights over $l = s, \dots, 2$. At length $l$, each of the $m$ vector steps has derivative weight $< P_l$ (for $p > U$), while the Frobenius step adds at most $m(P_l - 1) < m P_l$ before we rescale and multiplies later weights by $p$. When we sum over $l = s, \dots, 2$, we see that the total derivative weight is at most
+\[
+  2m(s - 1)P < 2msP,
+\]
+and every multiplier has degree at most $m(s-1)(U+1)P$. At length~$1$, we raise coefficients to the required Frobenius power and obtain~\eqref{eq:elim-id}--\eqref{eq:elim-bounds}. When $m = 2$, $a = 2s^6$, and $g \le 2\lfloor\log_2 s\rfloor$, we have
+\[
+  \log_2 U \le s^2 \log_2(4s^6) \ll s^3,
+\]
+so both normalized degrees in~\eqref{eq:elim-bounds} are strictly below $2^{s^3}$ at $s = 2^{15000N}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:elimination}(3)]
+By density, we specialize $Y$ to a constant Witt unit $y$ with $f(X, y) \neq 0$. From condition~(a) for $(Y, X)$, we obtain a one-vector polynomial of weighted degree $\le b_0 P$, where $b_0 = (1 + \varepsilon/2)A$. From condition~(a) for $(X, Y)$ and $(X + Y, Y)$, we see that its indices at the two centers $0$ and $-y$ are both at least $(1 - \varepsilon/2)AP$, where the index is the lowest weighted degree after we shift to the center. Notice that $0$ and $-y$ have distinct base coordinates. Since a constant shift preserves weighted degree while an invariant derivative of weight $w$ lowers each index by at most $w$, we track both quantities down the induction.
+
+We now eliminate slots from length $s$ down to length $1$ on one vector, and we track a degree ceiling $b P_l$ together with an index floor $r P_l$. At each nonexceptional step via~\eqref{eq:carry-inv} or~\eqref{eq:confluent-id}, $b$ is unchanged. Meanwhile, $r$ decreases by at most $1$ from the leading-term step (weight $< P_l$) and by at most $1$ from the Frobenius step, since the $p$-th power of a Frobenius coefficient lies in the derivative ideal up to weight $P_l - 1$ and taking $p$-th powers multiplies indices by $p$.
+
+Next we treat an exceptional step of Wronskian size $d + 1 \le b + 1$. Column $h$ has degree factor at most $b - h$. To track the index at either center, we translate the matrix first; since adding a function of lower slots to the last slot is a unitriangular column move of determinant $1$, the determinant is unchanged. Row $i$ then has index $\ge (r - i/p)P_l$, so its $Y^h$-coefficient has index $\ge (r - i/p - h)P_l$ on the shorter tuple. Adding the bounds across any permutation in the determinant, we obtain
+\begin{equation}\label{eq:sharp-wronskian}
+  b' = (d + 1)\Bigl(b - \frac{d}{2}\Bigr), \qquad
+  r' = (d + 1)\Bigl(r - \frac{d}{2}\Bigr) - \frac{d(d+1)}{2p},
+\end{equation}
+and we subtract $1$ from $r'$ at the Frobenius step.
+
+Since $0 \le d \le b$, we have $b' \ge b$. For large $p$, at each exceptional step we multiply $(b - r)/b$ by at most $2$ and add at most $2/b_0$, whereas at each nonexceptional step we add at most $2/b_0$. At length~$1$, our nonzero polynomial vanishes to order $r_{\mathrm{final}}$ at two centers with distinct bases, so we have
+\[
+  2 r_{\mathrm{final}} \le b_{\mathrm{final}}, \qquad
+  \frac{b_{\mathrm{final}} - r_{\mathrm{final}}}{b_{\mathrm{final}}} \ge \frac{1}{2}.
+\]
+We start from initial loss $\varepsilon A / b_0$ and pass through $k + 1$ exceptional steps (counting the base) and at most $s - 2$ nonexceptional steps. When we sum the amplified losses, we obtain~\eqref{eq:nec-exc}. When $k = 0$, no Wronskian occurs before the base, so $e \bmod q_i < q_i/p$ already yields~\eqref{eq:nec-exc} at $k = 0$. For shifted intervals, we multiply by the shift monomial, and we replace $b_0$ by $b_0 + s$ and $\varepsilon A$ by $\varepsilon A + s$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:elimination}(4)]
+We set $k_0 := 2ms + 1$ and $g_0 := \lfloor a/k_0 \rfloor$. For one length-$s$ Witt vector, we let $D_{\mathrm{mon}}$ be the number of monomials of weighted degree $\le g_0 P$, and we let $M_{\mathrm{inc}}$ be the number of pure increment monomials of weight $< P$ on the first $s - 1$ slots. When we slice $D_{\mathrm{mon}}$ by the exponent $t \in \{0, \dots, g_0\}$ of the last slot and rescale the other $s - 1$ coordinates by $p^j / P$, every mesh tends to $0$ as $p \to \infty$, so from simplex volumes we obtain
+\[
+  \frac{D_{\mathrm{mon}}}{M_{\mathrm{inc}}} \longrightarrow \sum_{t=1}^{g_0} t^{s-1} = S_{g_0} \qquad (p \to \infty).
+\]
+Hence, for large $p$, we have $D_{\mathrm{mon}} > (S_{g_0} - 1) M_{\mathrm{inc}}$. We choose $S_{g_0} - 1$ points in $\overline{\FF}_p^s$ with distinct base coordinates, and we require all $M_{\mathrm{inc}}$ low-weight derivatives to vanish at each point. Since this linear system has $(S_{g_0} - 1) M_{\mathrm{inc}} < D_{\mathrm{mon}}$ equations, we obtain a nonzero $G(X_1)$ of weighted degree $\le g_0 P$ with index $\ge P$ at every chosen point.
+
+We set $f := G(X_1)^{k_0}$. Then $f$ has weighted degree $\le aP$. Since initial forms multiply, $f$ has index $\ge k_0 P = (2ms + 1)P$ at all $S_{g_0} - 1$ points, so every $\partial^{[\alpha]} f$ of weight $\le 2msP$ still has index $\ge P$ there. Thus the right side of~\eqref{eq:elim-id} vanishes at the $P$-th powers of all $S_{g_0} - 1$ bases for every choice of the other $m - 1$ bases. Hence $B_{\mathrm{el}}(X_0^P)$ has at least $S_{g_0} - 1$ distinct linear factors, and we conclude that
+\[
+  \deg B_{\mathrm{el}} \ge S_{g_0} - 1. \qedhere
+\]
+\end{proof}
+\section{Harmonic fluctuations on reweighted and digit-restricted grids}\label{sec:harmonic}
+
+In this section we prove Theorem~\ref{thm:harmonic}. We show that neither energy reweighting nor base-$p$ digit restrictions on Witt-vector~\cite{Wit37} contact grids break the harmonic barrier $\log s \gtrsim 1/\varepsilon$ for fourth-moment concentration.
+
+\begin{proof}[Proof of Theorem~\ref{thm:harmonic}(1)]
+We set $m' = s - 1$, $h = \sum_{i=1}^{m'} 1/i$, $x_i = p^i I_{X,i}/D_0$, and $Z = \sum_{i=1}^{m'} x_i$ on a bounded measurable region $\Omega$ of positive volume closed under decreasing $x_1$ and under~\eqref{eq:transfer}. Fix $2 \le j \le m'$, and consider the linear involution swapping $x_1$ and $j x_j$:
+\[
+  \Phi_j(x_1, x_j) := \Bigl(j x_j,\, \frac{x_1}{j}\Bigr),
+\]
+while fixing all other coordinates. Its Jacobian has determinant $-1$, so $\Phi_j$ preserves volume. On the subregion $\Omega_j^+ := \{x \in \Omega : j x_j > x_1\}$, we obtain $\Phi_j(x)$ from $x$ by applying~\eqref{eq:transfer} at $t = x_j - x_1 / j \in (0, x_j]$, since $x_1 + j t = j x_j$ and $x_j - t = x_1 / j$. Thus $\Phi_j$ maps $\Omega_j^+$ injectively into $\Omega_j^- := \{x \in \Omega : j x_j < x_1\}$ and swaps $x_1$ with $j x_j$. Pairing each point of $\Omega_j^+$ with its image in $\Omega_j^-$, we find
+\[
+  \EE[x_1] \ge j\,\EE[x_j] \qquad (2 \le j \le m').
+\]
+Summing $\EE[x_j] \le \EE[x_1]/j$ over $j = 1, \dots, m'$, we see that $\EE[Z] \le h\,\EE[x_1]$, and hence $\EE[x_1] \ge \EE[Z]/h$.
+
+We now condition on all coordinates except $x_1$. Since $\Omega$ is downward closed in $x_1$, the conditional fiber of $x_1$ is an initial interval $[0, u]$ (or $[0, u)$) of positive length. On that interval, $x_1$ is uniform with conditional mean $u/2$ and conditional variance $u^2/12 = (\EE[x_1 \mid \text{others}])^2 / 3$. By the law of total variance and Jensen's inequality, we obtain
+\[
+  \operatorname{Var}(Z)
+  \ge \EE\bigl[\operatorname{Var}(Z \mid \text{others})\bigr]
+  = \EE\bigl[\operatorname{Var}(x_1 \mid \text{others})\bigr]
+  = \frac{1}{3}\,\EE\bigl[\EE[x_1 \mid \text{others}]^2\bigr]
+  \ge \frac{\EE[x_1]^2}{3}
+  \ge \frac{\EE[Z]^2}{3 h^2}.
+\]
+Taking square roots and using $\|Z - \nu\|_4 \ge \|Z - \nu\|_2 \ge \sd(Z)$, we prove~\eqref{eq:harmonic-cont}.
+
+To determine which positive linear energies $\sum_{j=1}^{m'} w_j x_j$ satisfy~\eqref{eq:transfer}, we assume termwise nonincrease under the squaring step of~\cite{W}. We specialize to two pure positive slots $i, j \ge 1$ with $i + j < s$. For $i < j$ and odd $p$, the cross term lies in slot $i + j$ with coefficient $2$, whereas the only lower pure square lies alone in slot $2i$ with no carry into $i + j$. For $i = j$, we take one pure slot. Hence termwise nonincrease forces $w_{i+j} \ge w_i + w_j$ for all $i, j \ge 1$ with $i + j < s$. By induction on $j$, we have $w_j \ge j w_1$ for every $j \ge 1$. Under $(x_1, x_j) \mapsto (x_1 + j t, x_j - t)$, the energy changes by $(j w_1 - w_j) t \le 0$. Thus every upper energy simplex and every intersection of such half-spaces satisfies~\eqref{eq:transfer}, whereas flat or sublinear profiles violate the squaring test.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:harmonic}(2)]
+We fix all exponents except the first slot $I_{X,1}$ and the $j$-th slot $I_{X,j}$ ($2 \le j \le m'$), where $C_j = j p^{j-1}$. Let $K \ge 0$ be the maximum $j$-th exponent in this fiber, and let $n_k \ge 1$ count the allowed values of $I_{X,1}$ above $I_{X,j} = k$ for $0 \le k \le K$. By downward closure, each fiber of $I_{X,1}$ is $\{0, 1, \dots, n_k - 1\}$.
+
+When $K \ge 2$, we let $t + 1$ be the leading base-$p$ digit of $K$ times its place value. Then $t \le K$, $t + 1 \ge (K + 1)/2$, and $t \ge K/4$. Every lower base-$p$ digit of $t$ equals $p - 1$, so every integer $r \in \{0, \dots, t\}$ is digitwise $\le t$. By downward closure from $K$ to $t$ followed by legal digitwise transfer from $t$ to $r \le t$, we obtain $n_r \ge 1 + C_j(t - r)$ for $0 \le r \le t$. For $t < k \le K$, downward closure gives $n_k \ge 1$. When we sum over $k = 0, \dots, K$, we find
+\[
+  \sum_{k=0}^K n_k \ge (K + 1) + C_j\,\frac{t(t + 1)}{2}.
+\]
+Since the mean of $I_{X,1}$ on $\{0, \dots, n_k - 1\}$ is $(n_k - 1)/2$, Cauchy--Schwarz on $\sum n_k^2 \ge (\sum n_k)^2 / (K + 1)$ yields
+\[
+  \EE[I_{X,1} \mid \text{fixed others}]
+  = \frac{1}{2}\!\left(\frac{\sum_{k=0}^K n_k^2}{\sum_{k=0}^K n_k} - 1\right)
+  \ge \frac{1}{2}\!\left(\frac{\sum_{k=0}^K n_k}{K + 1} - 1\right)
+  \ge \frac{C_j t(t + 1)}{4(K + 1)}
+  \ge \frac{C_j K}{32}.
+\]
+At $K = 1$, the bound $n_0 \ge 1 + C_j$ gives $\EE[I_{X,1} \mid \text{fixed others}] \ge C_j / 4 \ge C_j K / 32$, while $K = 0$ is immediate. Since $x_1 = p I_{X,1}/D_0$ and $j x_j = C_j p I_{X,j}/D_0 \le C_j p K/D_0$, the fiber bound implies $\EE[x_1 \mid \text{fixed others}] \ge j x_j / 32$. When we average over all fibers, we find $\EE[x_1] \ge j\,\EE[x_j]/32$ and hence $\EE[x_1] \ge \EE[Z]/(32 h)$. Finally, a discrete uniform variable on $\{0, 1, \dots, M - 1\}$ has mean $(M - 1)/2$ and variance $(M^2 - 1)/12 \ge \frac{1}{3}(\text{mean})^2$ for every $M \ge 1$. Applying total variance and Jensen exactly as in part~(1), we prove~\eqref{eq:harmonic-disc}.
+\end{proof}
+
+When $\EE[Z]$ is near $1/2$, any fourth-moment bound of order $\varepsilon$ on these continuous or discrete grids still forces $h \gtrsim 1/\varepsilon$ and hence $\log s \gtrsim 1/\varepsilon$. Thus we cannot shrink $s$ to a polynomial in $N$ from this tail bound alone. On the other hand, we do not bound the linear-algebraic rank of the contact system from below here, nor do we rule out a subspace outside these transfer rules.
+
+\section{Structural barriers for comparison decoders and restricted windows}\label{sec:decoders}
+
+We now turn to the comparison stage of~\cite{V} and to restricted-window contact counts. In~\cite{V}, the last exponential jumps arise from two steps: the aperture step and the position test. When we raise the aperture by $\sigma$ in~\cite[\S4.3, pp.~21--22]{V}, the leakage is proportional to $\sigma$ and the height is proportional to $q L / \sigma$ at box scale $L$; when we sum to $H_{\mathrm{obs}}/K$, we incur the factor
+\[
+  \frac{\exp(L_+ / 32)}{K} \quad \text{in units of } T H_{\mathrm{obs}}.
+\]
+Thus $K$ absorbs $B$ once we stack labels before we bound the horizontal rank. In the position test~\cite[\S\S5.2--5.5]{V} (with $m$ fixed in~\S5.2), we set
+\[
+  m = \bigl\lceil \exp(100 n B) \bigr\rceil
+\]
+and charge $m - 1$ copies of the helper stack in the placewise norm, so helper logarithms are at most $\exp(-400 X) H_{\mathrm{obs}}$.
+
+In Appendix~\ref{app:endpoint}, we prove Theorem~\ref{thm:endpoint-pos}. From endpoint-rank moments and full position-wire charges alone, we establish
+\[
+  K \ge \exp\!\Bigl(\frac{\lambda B}{4 W_0}\Bigr) \ge \exp(\sqrt{B}), \qquad H_{\mathrm{obs}} \ge 2^{n/3}, \qquad n \ge K,
+\]
+without any of the constants $100, 150, 390, 400$ or prime windows of~\cite[Appendix~A]{V}. In Appendix~\ref{app:forbidden}, we prove Theorem~\ref{thm:forbidden}: on every restricted-window contact space, the count of nonzero forbidden output positions is strictly larger than the number of unknowns. Below we prove Theorem~\ref{thm:decoder}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:decoder}]
+We fix the output masks in~\cite{V} and set $t := \lfloor \beta n \rfloor$. Let $\mathcal{D} = \sum_r \mathcal{D}_r$ be a multilinear decoder satisfying the decoder identity~\cite[Proposition~4.1, (4.6), pp.~19--20]{V}. Each summand $\mathcal{D}_r$ reads full vectors only on a fixed subset $J_r$ of size $\le t$ independent of the inputs, and it reads only $\pi$ outside $J_r$.
+
+We fix a helper $i$ and take arbitrary inputs $v_1, \dots, v_n$ across the $n$ channels. Writing
+\[
+  v_j = F^+_{ij} \pi v_j + u_j, \qquad u_j \in \ker \pi,
+\]
+we expand $\mathcal{D}(v_1, \dots, v_n)$ multilinearily over all $2^n$ subsets $I \subseteq \{1, \dots, n\}$ where we choose $u_j$. We check two cases. If $|I| > t$, then for every summand $\mathcal{D}_r$ the set $I \setminus J_r$ is nonempty, so at least one $u_j$ enters $\mathcal{D}_r$ only through $\pi u_j = 0$, and each summand vanishes on that term. If $|I| \le t$, then at most $t$ channels differ from $F^+_{ij} \pi$, so the full decoder $\mathcal{D}$ kills this term on the helper columns $D_i$ by~\cite[Proposition~4.1, (4.6)]{V}. Hence $\mathcal{D}$ vanishes on $D_i$ for \emph{all} inputs.
+
+When we apply the same expansion to $S_1$, on every input tuple $\mathcal{D}$ outputs the $\pi$-product times the recovered target column. We choose inputs whose $\pi$-product is nonzero and scale that scalar to $1$; we thus obtain a probe-only linear map $L$ satisfying
+\[
+  L S_1 = I, \qquad L D_i = 0 \quad \text{for every helper } i,
+\]
+which proves~\eqref{eq:probe-sep}. Such a map $L$ exists if and only if $S_1$ is injective and
+\[
+  \im S_1 \cap \sum_i \im D_i = \{0\},
+\]
+so we rule out every instance in which target and helper images overlap. At the scales of Theorem~\ref{thm:endpoint-pos}(3), since $\beta^{-1} \le L^{320}$, $K \ge \exp(\sqrt{B})$, and $n \ge K$, we also have $O(\log K) < \beta n$.
+
+For the converse, suppose we have a probe-only linear map $L$ satisfying~\eqref{eq:probe-sep}. At the right endpoint $T_0$ alone, we split the probe row space into $\im S_1$ and a complement containing $\sum_i \im D_i$. At each position $j$, we apply $L$ on position $j$ and $I - S_1 L$ on all other positions, with $j$ as a tag; thus we invert $S_1$ on the target and preserve all helper rows. When we apply this across all positions in $X_m$, we recover at $T_0$ the exact position tag present at $M$. As in~\cite{V}, since $|M A| < |M T_0|$, we copy that tag from $M$ to $A$ at cost at most
+\[
+  \bigl(|M A| + |A T_0| - |M T_0|\bigr)\log m < s_A \log m.
+\]
+We then reorder at $T_0$ and attach the $b^n$-wire, and we obtain the ideal tested tensor directly in the residue field below the combined cost of the two wires.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+In Theorem~\ref{thm:six-exp}, we cut the top argument of the rational six-exponential $abc$ bound from $10^{15}(n+2)$ down to $65536(n+2)$, while the bound is still at six exponential levels. In Theorems~\ref{thm:elimination}--\ref{thm:forbidden}, we isolate the exact gap between six exponentials and five inside the proof of~\cite{W,V,ACH}. None of these barriers bounds $abc$ exceptions themselves; instead, each is a barrier on one specific step inside the comparison proof.
+
+To move from six exponentials down to five or lower, we list three open questions.
+
+\begin{question}[Rank versus row count on restricted contact windows]\label{q:rank-vs-count}
+By Theorem~\ref{thm:forbidden}, we cannot prove that a restricted-window auxiliary polynomial exists simply by subtracting the count of nonzero forbidden positions from $\dim V_{\mathrm{win}}$. Over a cyclic-interval window of width $L_i \le p/U^2$ with at most $2\lfloor\log_2 s\rfloor$ exceptional slots in total (including both bases) (or a subgrid omitting the Lemma~\ref{lem:pair-carry} sources), is the rank of the full three-system contact linear equations strictly below the subspace dimension? If so, by Theorems~\ref{thm:elimination}(1) and~\ref{thm:six-exp}(3) we lower the rational $abc$ bound directly to $T_5(262144(n+2))$.
+\end{question}
+
+\begin{question}[Elimination degree of the chosen contact polynomial]\label{q:chosen-elim}
+By Theorem~\ref{thm:elimination}(4), we have $\deg B_{\mathrm{el}} \ge S_{g_0} - 1$ (logarithmic order $s \log s$ at $m = 2, a = 2s^6$) for a general polynomial of weighted degree $\le aP$. This bound is far below the threshold $2^{s^3}$ of Theorem~\ref{thm:six-exp}(3). Does the specific three-contact auxiliary polynomial of~\cite{W} admit an identity~\eqref{eq:elim-id} with $\deg B_{\mathrm{el}}, \deg(R_\alpha)/P \le 2^{s^3}$ when its Witt-slot support is unrestricted?
+\end{question}
+
+\begin{question}[Weaker endpoint comparison and adaptive decoders]\label{q:adaptive-decoders}
+In Theorems~\ref{thm:endpoint-pos} and~\ref{thm:decoder}, we treat fixed endpoint-rank bounds, full wire charges, and nonadaptive small-read-set multilinear decoders. Does a compressed decoder that couples more than $\lfloor \beta n \rfloor$ channels, or a sharper bound on the actual activated tensor replacing the ordinary-sum ceiling in~\eqref{eq:wire-gap}, break the exponential walls $K \ge \exp(\sqrt{B})$ and $H_{\mathrm{obs}} \ge 2^{n/3}$?
+\end{question}
+\appendix
+
+\section{Endpoint-rank moments, translation heights, and position wires}\label{app:endpoint}
+
+Here we prove Theorem~\ref{thm:endpoint-pos}. Throughout, we use the pinned revision of~\cite{V}: we write $H = \log c_0$, $H_{\mathrm{obs}} = (C + 1)H$, $K$ for the digit-splitting parameter, $n$ for the channel count, $w$ for the width, and $W = W_0 = \binom{s+2}{3}$.
+
+\subsection{Central moments over \texorpdfstring{$\QQ$}{Q} and the translation height wall}\label{app:moments}
+
+\begin{proof}[Proof of Theorem~\ref{thm:endpoint-pos}(1)]
+We take the endpoint packets of~\cite[\S4.2, pp.~20--21]{V} with
+\[
+  L_0 = 4s^2, \qquad A_{\mathrm{mom}} = a q, \qquad d = \lfloor A_{\mathrm{mom}} \rfloor + 1, \qquad P = p^{s-1}.
+\]
+The $W$ normal coordinates carry weights $c_i \in [1, P]$, and each has Carnot degree $\le s c_i$. We let $X$ be the base slot of the central entry (so $c_X = 1$), and we set $Z := X^P$. At a packet with central base $x$ reduced from an integer, every base slot is fixed under normalization, multiplying by a fixed upper unitriangular matrix is affine on bases, and $x^P = x$ in $\FF_p$. Hence we have
+\[
+  Z\bigl(N(g\Delta)\bigr) = x + \text{(terms of increment weight $\ge P$)}.
+\]
+
+Since $d P > A_{\mathrm{mom}} P$, multiplying by $(Z - x)^d$ makes every packet test value vanish. When we divide by the monic polynomial $(Z - x)^d$, every test we use has degree at most the original degree. Thus, for any test monomial $M$, we obtain the moment sequence $v(M Z^j)$ ($0 \le j \le d - 1 + 2q$) from a functional on the quotient ring modulo $(Z - x)^d$ whenever those tests are available.
+
+We let $J_x$ be the rational $d \times d$ matrix shifting the first $d$ moments one step forward. Explicitly, row $i$ of $J_x$ holds the remainder of $Z^{i+1} \bmod (Z - x)^d$ in ascending powers of $Z$ ($0 \le i < d$), and powers $J_x^t$ use $Z^{i+t}$. When $x \neq 0$, negative powers $t$ are also well defined, and nonnegative powers have integer entries reducing to the same shifts modulo $p$.
+
+Next we collect all monomials $M$ with $X$-exponent $< P$ and increment weight $\le \alpha A_{\mathrm{mom}} P$, and we let $N_M$ count them. Since $s(\alpha A_{\mathrm{mom}} + d - 1 + 2q) P \le L_0 q P$, every test through moment $d - 1 + 2q$ lies within our Carnot bound. We set $d_0 := \lfloor (1 - \alpha) A_{\mathrm{mom}} \rfloor + 1$. Then the first $d_0$ moments across all $M$ are distinct low tests: when we divide the $X$-exponent by $P$, we recover both quotient and remainder uniquely, and the total increment weight is at most $A_{\mathrm{mom}} P$. By the common projection of~\cite[\S4.2, pp.~20--21]{V}, when we evaluate the input packets on these tests, we surject onto $D N_M d_0$ coordinates.
+
+To bound $N_M$ from below, we let the $X$-exponent vary below $P$ and each other exponent vary up to $\lfloor \alpha A_{\mathrm{mom}} P / (2 W c_i) \rfloor$. Since $\alpha A_{\mathrm{mom}} \ge 4$, we have $P \le \alpha A_{\mathrm{mom}} P / 2$, and we obtain
+\[
+  N_M \ge \frac{P\,(\alpha A_{\mathrm{mom}} P / (2W))^{W-1}}{\prod_i c_i}, \qquad
+  b \le \frac{(2 A_{\mathrm{mom}} P)^W}{\prod_i c_i},
+\]
+so $b/(N_M d) \le 2(4W/\alpha)^{W-1}$.
+
+We now work on the kernel of the discrepancy $(R \otimes I_V) F^- - F^+(R \otimes I_b)$, where the output functionals are the $R$-linear combinations of the inputs. For each $M$, we let $u_M$ be the vector of length $D d$ holding the first $d$ moments at each input node. Then $S u_M$ (with $S = R \otimes I_d$) is the matching output vector. When we test shifted moments, we see that $u_M \in \ker(S J_{\mathrm{in}}^{2q} - J_{\mathrm{out}}^{2q} S)$ modulo $p$. We let $r_p$ denote the rank of that matrix modulo $p$. Restricting the joint projection to the kernel, we obtain
+\[
+  N_M(D d - r_p) \ge D N_M d_0 - \delta D b.
+\]
+Here $(d - d_0)/d \le 2\alpha$, and since $\delta \le 2\alpha^{4W}$ and $\alpha \le 1/(4W)$, we also have $\delta b/(N_M d) \le \alpha$. Hence we obtain $r_p \le 3\alpha D d$ at arbitrarily large primes $p$. Since $S J_{\mathrm{in}}^{2q} - J_{\mathrm{out}}^{2q} S$ is a fixed rational matrix independent of $p$, its minors vanish over $\QQ$, and we prove~\eqref{eq:rank-q}.
+
+Suppose next that $|x_j| \le M$, $|y_i - y| \le M$ with $M \ge 1$, and $Y := |y| \ge (16M)^8$. We set $k_0 := \lfloor 1/(6\alpha) \rfloor \ge 1/(12\alpha)$ and $t := 2 q k_0$. Telescoping~\eqref{eq:rank-q} $k_0$ times (note that $J_{\mathrm{in}}$ need not be invertible), we obtain
+\[
+  \rk\bigl(S - J_{\mathrm{out}}^{-t} S J_{\mathrm{in}}^t\bigr) \le 3\alpha k_0 D d \le \frac{D d}{2}.
+\]
+We expand $Z^{i \pm t}$ in Taylor series around each node through order $d - 1$, and we expand each $(Z - \text{node})^j$. By the binomial and negative binomial formulas, every binomial coefficient has size at most $2^{t+d}$, while the $2^j$ factors sum to at most $2^d$. Since $|y_i| \ge Y/2$ and the polynomial formula holds at $x_j = 0$, we bound the real Euclidean operator norms by
+\[
+  \|J_{\mathrm{in}}^t\| \le d\, 2^{t+2d} M^{t+d}, \qquad
+  \|J_{\mathrm{out}}^{-t}\| \le d\, 2^{t+2d} (Y/2)^{-t+d}.
+\]
+
+Since $d \le q/3 \le t/6$ and $Y \ge (16M)^8$, the product of these two norms is at most
+\[
+  2^{4t} M^{7t/6} Y^{-5t/6} \le Y^{-t/2}.
+\]
+Next we multiply $R$ by its least common positive denominator. The scaled matrix $\widetilde{S}$ has nonzero integer determinant, and its norm is at most $D \exp(h(R))$, since the log denominator equals the finite-place term in $h(R)$. On a subspace of dimension at least $D d / 2$, we have $\widetilde{S} = J_{\mathrm{out}}^{-t} \widetilde{S} J_{\mathrm{in}}^t$, so $\widetilde{S}$ has norm at most $D \exp(h(R)) Y^{-t/2}$ there. We extend an orthonormal basis of that subspace to $\RR^{D d}$ and apply Hadamard's inequality, and we obtain
+\[
+  1 \le |\det \widetilde{S}| \le \bigl(D \exp(h(R))\bigr)^{D d}\, Y^{-t D d / 4}.
+\]
+When we take logarithms and substitute $t = 2 q k_0 \ge q/(6\alpha)$, we conclude~\eqref{eq:height-wall}.
+\end{proof}
+
+\subsection{Position wires, placewise norms, and closing the scales}\label{app:wires}
+
+\begin{proof}[Proof of Theorem~\ref{thm:endpoint-pos}(2)--(3)]
+In the width-$w$, activation-distance-$s_A$ setup of~\cite{V} with $e_{\mathrm{gap}} = w - s_A > 0$, we write $d_{\mathrm{pr}}$ for the probe column count, $\HH$ for geometric value, $H_0 := \HH(U)$ for the helper stack $U \neq 0$, and $P_C := \HH(W_*) + |M T_0|\log d_{\mathrm{pr}}$. When we restrict $X_m$ via its position tag at $M$, we obtain $\HH(X_m) \ge (m - 1) H_0 + P_C$, which is valid modulo large certificate primes up to $o(1)$. On the ideal activated tensor $Y_*$ (a sum of $m$ words, each augmented by a $b^n$-wire across $A T_0$), by the ordinary sum bound we have
+\[
+  H_p(Y_*) \le (m - 1) H_0 + P_C + s_A n \log b + w \log m + o(1).
+\]
+When we charge both full wires on the actual test, we obtain the upper bound $\HH(X_m) + s_A \log m + s_A n \log d_V$. A strictly positive gap above this bound therefore gives us
+\[
+  (w - s_A)\log m > s_A n \log(d_V / b),
+\]
+which is~\eqref{eq:wire-gap}. Since $s_A > e_{\mathrm{gap}}$ and $d_V \ge 2b$ (both the low monomial tests and their disjoint shift by $X^{\lfloor a q P \rfloor + 1}$ lie within our Carnot degree), we obtain $m > 2^n$ from~\eqref{eq:wire-gap}.
+
+Next we write $h_2$ for the sum of log Euclidean norm at infinity and log max-norm at finite places, without positive parts. Since every tensor in the word is rational, $h_2$ equals the log Euclidean norm of the primitive integer representative. Since the $m$ summands lie in disjoint position coordinates at $M$, at the minimizing probes of~\cite{V} we have the exact placewise error norm sum
+\[
+  (m - 1) h_2(U) + h_2(W_*) + \frac{\log m}{2} + \sum_v n_v \log F_v(S_{a(v)}).
+\]
+Our integer probes have entries at most $\exp(3 T H_{\mathrm{obs}})$, so the probe sum is at least $-6 T H_{\mathrm{obs}}$, while $h_2(W_*) + (\log m)/2 \ge 0$. For negativity, we therefore need
+\begin{equation}\label{eq:placewise-req}
+  (m - 1) h_2(U) < 6 T H_{\mathrm{obs}}.
+\end{equation}
+Since each channel matrix is invertible, the masks copy indices, and a nonzero probe supplies at least one entry, every nonzero helper block has at least $D^n$ nonzero integer entries; hence $h_2(U) \ge (n/2)\log D$. For $D \ge 2$ and $T \le 2 H_{\mathrm{obs}}$, from~\eqref{eq:placewise-req} we obtain
+\[
+  H_{\mathrm{obs}}^2 > \frac{(m - 1) n \log D}{24},
+\]
+and combining this with $m > 2^n$, we have $H_{\mathrm{obs}} \ge 2^{n/3}$ for $n \ge 24$.
+
+For the literal integer Taylor helpers of~\cite{V} with $J = \lfloor \rho T \rfloor$, $j_0 = \lfloor J/2 \rfloor \ge \rho T / 3$, and $L_a \ge 4 J$, we choose one helper and one nonzero entry of its transport tensor. When we vary the probe indices, we obtain a coordinate subset proportional to $D_\ell$, which is primitive integral since column zero of the constant row is $1$; thus $h_2(U) \ge h_2(D_\ell)$. Since some marked divisor has a positive lift, we choose a nonzero integer coordinate $z$ of the helper. In column $j_0$ across rows $0 \le i \le L_a$, we have
+\[
+  v_i = \sum_{r = j_0}^J c_r \binom{i}{r} z^{i-r}, \qquad c_{j_0} = 1,
+\]
+with integers $c_r$ from the shift matrix.
+
+When $|z| \ge 2$, $v_i / z^i$ is a nonzero polynomial in $i$ of degree $\le J$; some entry among the last $J + 1$ rows is therefore nonzero and divisible by $z^{L_a - 2J}$, so $|v_i| \ge 2^{2J} \ge 2^{j_0}$. When $|z| = 1$, we let $r_0 \ge j_0$ be maximal with $c_{r_0} \neq 0$. The $r_0$-th forward finite difference of $v_i / z^i$ at $0$ with step~$4$ equals $4^{r_0} c_{r_0}$ and uses coefficients of absolute sum $2^{r_0}$ inside $4 r_0 \le L_a$, so some $|v_i| \ge 2^{r_0} \ge 2^{j_0}$. Thus we have $h_2(U) \ge j_0 \log 2 \ge (\rho T \log 2)/3$. Substituting this into~\eqref{eq:placewise-req}, we cancel $T$ completely and obtain~\eqref{eq:taylor-wall}.
+
+Finally, we close the parameter scales in part~(3). We retain $s = 2^{15000N}$, $L = 2^{2^{s^2}}$, $B = 2^{2^{s^4}}$, $C = L^{100}$, $\rho = \zeta = L^{-200}$, $C_* = C + 4$, $\gamma = 1/(40000 C_*)$, and $a = \rho\gamma/4$, without imposing $K > 2^{B^4}$, $H_{\mathrm{obs}} > 2^{(nB)^2}$, or the prime windows of~\cite[Appendix~A]{V}. Each of the $\ell = \binom{L+2}{2}$ transference rows has $\ell$ distinct digit entries, so by column orthogonality of the sign frame we obtain $n \ge f_{\mathrm{lab}} \ge \ell^2 \ge L^4/4 \ge 24$, and $D \ge 2$ comes from the input alphabet. Hence $H_{\mathrm{obs}} \ge 2^{n/3}$ and $H \ge 2^{n/4}$ hold directly.
+
+On the largest scaled coordinate, we have $\exp(H)/2 \le \max |x_i| < \theta^n$ with $\log\theta \le H/K + \log 2$, since we sum at most $n$ signed digits of size $\le \theta - 1$. Hence $K < 2n$, since otherwise $H/2 \le (n+1)\log 2$. If $K > n$, then $\log\theta \le H/K + \exp(-H/K)$ gives us
+\[
+  n \log\theta \le H - \frac{H}{K} + n \exp(-H/K) < H - \log 2,
+\]
+a contradiction. Thus we obtain $n \ge K$.
+
+We set $\lambda := 1/(128 s W)$ and $\alpha := \max\{\exp(-\lambda B / (4W)),\, 4/(a q)\}$. Before translation, the central mask entries obey $M \le \exp(s L_+)$. From $a^{-1}, C_{\mathrm{mask}} \le L^{400}$, $s L_+ \le L^{500} B$, $\log_2 B = 2^{s^4} < L$, and $n \ge L^4/4$, using $H_{\mathrm{obs}} \ge 2^{n/3}$ we obtain
+\[
+  q \ge \frac{H_{\mathrm{obs}}}{2n} \ge \frac{16W}{a}, \qquad
+  \alpha \le \frac{1}{4W}, \qquad
+  \frac{H}{2K} \ge \frac{2^{n/3}}{2n(C+1)} \ge 8(\log 16 + s L_+),
+\]
+so $q \ge 12$ and $\exp(H/(2K)) \ge (16M)^8$. We also have $\exp(-\lambda B/(4W)) \le \exp(-\sqrt{B})$, and every target discrepancy has relative rank at most $\exp(-\lambda B) + \exp(-\kappa B) \le 2\alpha^{4W}$.
+
+In the sign frame of~\cite{V}, the target translations have second moment $\|z_*\|^2$ and fourth moment $\le 3\|z_*\|^4$. By Cauchy--Schwarz on the upper tail, at least $n/12$ channels satisfy $|y_j| \ge \|z_*\|/\sqrt{2} \ge \exp(H/(2K))$. We apply~\eqref{eq:height-wall} to each such channel with $Y = |y_j|$ and sum via $n q \ge T/(2\gamma)$ to get
+\[
+  \frac{T H}{1152 \gamma K \alpha}
+  \le \frac{n q H}{576 K \alpha}
+  \le \sum_j h(R_{*j}) + n \log D
+  \le \frac{\zeta T H_{\mathrm{obs}}}{4} + n H_{\mathrm{obs}}
+  \le 2 T H_{\mathrm{obs}}.
+\]
+Hence $K \ge 1/(2304\gamma(C+1)\alpha) > 1/\alpha$. The branch $\alpha = 4/(a q)$ is impossible, since it gives $K > a q / 4 \ge a \cdot 2^{n/3}/(8n) > n$. Thus $\alpha = \exp(-\lambda B/(4W))$, which proves~\eqref{eq:scale-lock}.
+\end{proof}
+
+\section{Forbidden-position surplus in restricted-window contact spaces}\label{app:forbidden}
+
+Here we prove Theorem~\ref{thm:forbidden}. We retain
+\[
+  N_0 = n + 2 \ge 2, \qquad s = 2^{15000 N_0}, \qquad \varepsilon = \frac{1}{64 N_0}, \qquad A = s^6, \qquad P = p^{s-1},
+\]
+together with $D_0 = 2 A P$, $Q_i = P/p^i$, $\nu = 1/2 - \varepsilon/10$, and $h = \sum_{j=1}^{s-1} 1/j$. For each slot $i$ on each vector, we let $R_i$ count the allowed remainders modulo $Q_i$: we have $R_i = Q_i L_i / p$ on restricted slots and $R_i = Q_i$ on unrestricted slots, and we put $R := \prod R_i$. Counting integer quotients modulo $Q_i$, we immediately obtain
+\begin{equation}\label{eq:vwin-dim}
+  \dim V_{\mathrm{win}} \le (2A + 1)^{2s} R.
+\end{equation}
+
+\subsection{Adjacent-pair carry injection}\label{app:pair-carry}
+
+\begin{lemma}[Carry survival on one adjacent pair]\label{lem:pair-carry}
+Let $(i, i+1)$ be a pair of adjacent slots with $i \ge 2$ a restricted $X$-slot, fix a permitted digit $\rho \in \{0, \dots, p-1\}$ at slot~$i$, and let $B_{\mathrm{pair}} \ge 2$ be fixed before $p$. Write $Q := Q_{i+1}$. Assign $X$ the exponents
+\[
+  a p Q + \rho Q + l \quad (\text{slot } i), \qquad
+  b' Q + h' \quad (\text{slot } i+1),
+\]
+with $a, b' \in [1, B_{\mathrm{pair}}]$ and $0 \le l, h' < Q$. Hold all lower slots at zero and require the entire input weight of $(i, i+1)$ on $X$ and $Y$ combined to stay in these two slots after $X = Z - Y$. Take output exponent $(b' - 1)Q + h'$ on $Z_{i+1}$ and leave the $Y_{i+1}$ exponent unchanged. Then, for each fixed $b', l, h'$, there are at least $B_{\mathrm{pair}}(p - 1)/4$ pairs $(a, j) \in [1, B_{\mathrm{pair}}] \times \{1, \dots, p - 1\}$ for which the output monomial with $Z_i$-exponent $a p Q + j Q + l$ receives a nonzero coefficient modulo $p$.
+\end{lemma}
+
+\begin{proof}
+We truncate and shift the length-two additive subgroup to position $i$. On slots $(i, i+1)$, the Witt difference $X = Z - Y$ has coordinates $Z_i - Y_i$ and $Z_{i+1} - Y_{i+1} + C(Z_i, -Y_i)$, where $C$ is the carry polynomial from Section~\ref{sec:carry-vandermonde} and negation acts by negating coordinates for odd $p$. When we lower the $Z_{i+1}$-exponent by $Q$ while leaving $Y_{i+1}$ unchanged, the upper slot contributes one factor of $C(Z_i, -Y_i)^Q$ by Frobenius (since $Q$ is a $p$-power), multiplied by $b' \not\equiv 0 \pmod{p}$.
+
+To obtain $Z_i$-exponent $a p Q + j Q + l$ ($1 \le j < p$), we must draw the entire $l$-part from $Z_i$, since every other exponent is a multiple of $Q$. We measure degrees in units of $Q$ and dehomogenize at $Y_i = 1$, $Z_i = x$. Up to sign, the lower-slot factor equals $(1 - x^p)^a (1 - x)^\rho$, while $C(x, -1) \equiv -\sum_{d=1}^{p-1} x^d/d \pmod{p}$. We set
+\begin{equation}\label{eq:cj-poly}
+  c_j := [x^j]\Bigl((1 - x)^\rho \sum_{d=1}^{p-1} \frac{x^d}{d}\Bigr).
+\end{equation}
+Since the polynomial inside~\eqref{eq:cj-poly} has degree $\le \rho + p - 1 < 2p$, only the two highest terms $(-1)^a x^{a p}$ and $(-1)^{a-1} a x^{(a-1)p}$ of $(1 - x^p)^a$ contribute to $[x^{a p + j}]$. Up to sign and $b'$, we therefore obtain the coefficient
+\[
+  c_j - a c_{p + j},
+\]
+where $c_{p+j} = 0$ if $p + j > \rho + p - 1$.
+
+We check that at least $(p - 1)/2$ indices $j \in \{1, \dots, p - 1\}$ satisfy $c_j \neq 0$ in $\FF_p$:
+\begin{itemize}
+\item For $\rho < j < p$, we expand $(1 - x)^\rho$ and apply partial fractions to the $\rho$-th finite difference of $1/d$:
+\[
+  c_j = \sum_{r=0}^\rho (-1)^r \binom{\rho}{r} \frac{1}{j - r}
+  = \frac{(-1)^\rho \rho!}{j(j-1)\cdots(j-\rho)} \not\equiv 0 \pmod{p}.
+\]
+\item For $1 \le j \le \rho$, the sum $\sum_{r=0}^{j-1} (-1)^r \binom{\rho}{r} \frac{1}{j - r}$ equals the negative derivative at $T = \rho$ of $(-1)^j \binom{T}{j}$, which evaluates to
+\[
+  c_j = (-1)^{j+1} \binom{\rho}{j} \sum_{r = \rho - j + 1}^\rho \frac{1}{r}.
+\]
+Adjacent harmonic sums in $j$ differ by a nonzero reciprocal $(\rho - j)^{-1}$ in $\FF_p$, and the first ($j = 1$, sum $1/\rho$) is nonzero. Hence at least $\lceil \rho/2 \rceil$ indices in $\{1, \dots, \rho\}$ satisfy $c_j \neq 0$.
+\end{itemize}
+Summing both ranges, we find at least $(p - 1 - \rho) + \lceil \rho/2 \rceil \ge (p - 1)/2$ nonzero values of $c_j$. For each such $j$, since $p > B_{\mathrm{pair}}$, at most one $a \in [1, B_{\mathrm{pair}}]$ can make $c_j - a c_{p+j}$ vanish. Hence we obtain at least $(B_{\mathrm{pair}} - 1)(p - 1)/2 \ge B_{\mathrm{pair}}(p - 1)/4$ pairs $(a, j)$ with a nonzero coefficient.
+\end{proof}
+
+\subsection{Simultaneous injection and final count}\label{app:simultaneous}
+
+\begin{proof}[Proof of Theorem~\ref{thm:forbidden}]
+We set $B_{\mathrm{pair}} := \lfloor A / (1000 h s) \rfloor$, and we choose all disjoint adjacent pairs $(i, i+1)$ with $i \ge 2$ even such that slot~$i$ on $X$ is nonexceptional. Since $g \le 2\lfloor\log_2 s\rfloor$ and $s = 2^{15000 N_0} \ge 2^{30000}$, the number $b$ of such pairs satisfies $b \ge 0.48 s$.
+
+We construct our source monomials slot by slot. On each vector, we assign quotient $0$ at the base (slot~$0$), quotient $\lfloor 2 A \nu \rfloor$ at slot~$1$, and any integer quotient in $[1, B_{\mathrm{pair}}]$ at every slot $i \ge 2$. At every slot, the remainder modulo $Q_i$ varies independently over all permitted values, except at the $b$ lower pair members on $X$, where we fix a single permitted digit $\rho$ as in Lemma~\ref{lem:pair-carry}. Before choosing the $j$-values, we therefore have exactly
+\[
+  \frac{B_{\mathrm{pair}}^{2s - 4} R}{\prod_{\mathrm{pairs}} L_i}
+\]
+source monomials.
+
+Next we verify that every source monomial lies in $V_{\mathrm{win}}$ and satisfies both single-vector contact conditions of~\cite[Lemma~3.2]{W}. On each vector, the weighted degree lies in
+\[
+  \bigl[(2 A \nu - 1)P,\; (2 A \nu + s(B_{\mathrm{pair}} + 1))P\bigr].
+\]
+Since $B_{\mathrm{pair}} + 1 \le 2A/(1000 h s)$, $h \ge \log s \ge 150\varepsilon^{-1}$, and $s \ge 2^{30000}$, the total degree is at most $D_0$, and each positive degree divided by $D_0$ is within $1/(1000h) < 0.06\varepsilon$ of $\nu$. For the energy, the total energy divided by $P$ is bounded by
+\[
+  4 A \nu + 2 + 2 s^2 (B_{\mathrm{pair}} + 1) < \frac{2A(2s - 1)\nu}{h}.
+\]
+Since $2 A \nu - 1 \ge (1 - \varepsilon/2)A$, condition~(a) holds on both vectors. For condition~(b), in characteristic $p$ the first positive slot of $G^e$ is $e G_0^{p(e-1)} G_1$. After substitution, its exponent places at least
+\[
+  (e - 1)(2 A \nu - 1)P \ge \bigl((e - 1) - 2\varepsilon e\bigr)AP
+\]
+in the base, so condition~(b) holds as well.
+
+We now map each source monomial, together with each independent choice of surviving $j$ across the $b$ pairs from Lemma~\ref{lem:pair-carry}, to an output monomial in $(Z, Y)$. On each of the $b$ chosen pairs $(i, i+1)$, we assign the output exponents of Lemma~\ref{lem:pair-carry}; on every unpaired slot above slot~$1$, we leave the input exponents on $Z$ and $Y$ unchanged. At slot~$1$, we move the entire quotient part of $X_1$ to $Y_1$ via $(-Y_1)^{\lfloor 2A\nu \rfloor Q_1}$ (which gives a factor $\pm 1$ by Frobenius), and we leave only the remainder on $Z_1$, so the combined slot-$1$ weight is unchanged. At the base (slot~$0$), we assign the full $X_0$-exponent to $Z_0$.
+
+To verify nonvanishing, we partition the slots into blocks formed by the $b$ chosen pairs and the remaining unpaired singletons. Across every cut between blocks, the combined $(Z, Y)$ output weight above the cut equals the combined $(X, Y)$ input weight above the cut. Since Witt differences are triangular, weight-homogeneous, and independent of higher slots, no weight moves upward across any cut, and no carry from a lower block enters a higher block. Hence the total coefficient of our output monomial is the product of the nonzero block coefficients.
+
+We claim that every output monomial is forbidden and that our map is injective. Its base and slot~$1$ each add $< P$ to $Z$-degree, while all higher slots add at most their combined original degree, so we have
+\[
+  \deg_Z \le \bigl(2 s(B_{\mathrm{pair}} + 1) + 2\bigr)P < \Bigl(1 - \frac{\varepsilon}{2}\Bigr)AP.
+\]
+For injectivity, from the $Z_{i+1}$-exponent we recover $b'$ and $h'$, and from the $Z_i$-exponent (with $\rho$ fixed) we recover $a$, $j$, and $l$. We then recover the two $Y$-exponents from the pair weight rule; slot~$1$ shifted a fixed quotient, and the base and unpaired higher slots are unchanged.
+
+Finally, we count the resulting positions. Since $a \in [1, B_{\mathrm{pair}}]$ is already included in $B_{\mathrm{pair}}^{2s-4}$, we multiply our source count by $(p - 1)/4$ per pair from Lemma~\ref{lem:pair-carry}. For large $p$, we thus obtain at least
+\[
+  B_{\mathrm{pair}}^{2s - 4} R \prod_{\mathrm{pairs}} \frac{p - 1}{4 L_i}
+  \ge B_{\mathrm{pair}}^{2s - 4} R \Bigl(\frac{s^5}{5}\Bigr)^b
+\]
+distinct nonzero forbidden positions. At our scale, $s^{0.1} \ge 2000(1 + \log s)$ implies $B_{\mathrm{pair}} \ge s^{4.9}$, while $s^5/5 \ge s^{4.99}$ and $2A + 1 \le s^{6.01}$. Since $b \ge 0.48s$, we have
+\[
+  4.9(2s - 4) + 4.99 \cdot 0.48 s = 12.1952 s - 19.6 > 12.02 s.
+\]
+Combining this with~\eqref{eq:vwin-dim}, we arrive at~\eqref{eq:forb-surplus}.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{Mas85}
+\raggedright
+
+\bibitem[Mas85]{Mas85}
+D.~W.~Masser, \emph{Open problems}, in \emph{Proceedings of the Symposium on Analytic Number Theory}, Imperial College, London, 1985.
+
+\bibitem[Oes88]{Oes88}
+J.~Oesterl\'e, \emph{Nouvelles approches du ``th\'eor\`eme'' de Fermat}, S\'eminaire Bourbaki, Vol.~1987/88, Exp.~694, Ast\'erisque \textbf{161--162} (1988), 165--186.
+
+\bibitem[ACH]{ACH}
+OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint (December 11, 2026), \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/paper.pdf}{github.com/openai/math}
+
+\bibitem[W]{W}
+OpenAI, \emph{The $abc$ conjecture}, preprint (December 11, 2026), \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/paper.pdf}{github.com/openai/math}
+
+\bibitem[V]{V}
+OpenAI, \emph{Vojta's conjecture and strong Bombieri--Lang}, preprint (December 11, 2026), \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf}{github.com/openai/math}
+
+\bibitem[ST86]{ST86}
+C.~L.~Stewart and R.~Tijdeman, \emph{On the Oesterl\'e--Masser conjecture}, Monatsh.\ Math.\ \textbf{102} (1986), no.~3, 251--257, \href{https://doi.org/10.1007/BF01294603}{doi:10.1007/BF01294603}
+
+\bibitem[SY91]{SY91}
+C.~L.~Stewart and K.~Yu, \emph{On the $abc$ conjecture}, Math.\ Ann.\ \textbf{291} (1991), no.~2, 225--230, \href{https://doi.org/10.1007/BF01445201}{doi:10.1007/BF01445201}
+
+\bibitem[SY01]{SY01}
+C.~L.~Stewart and K.~Yu, \emph{On the $abc$ conjecture, II}, Duke Math.\ J.\ \textbf{108} (2001), no.~1, 169--181, \href{https://doi.org/10.1215/S0012-7094-01-10815-6}{doi:10.1215/S0012-7094-01-10815-6}
+
+\bibitem[Wit37]{Wit37}
+E.~Witt, \emph{Zyklische K\"orper und Algebren der Charakteristik $p$ vom Grad $p^n$. Struktur diskret bewerteter perfekter K\"orper mit vollkommenem Restklassenk\"orper der Charakteristik $p$}, J.\ Reine Angew.\ Math.\ \textbf{176} (1937), 126--140, \href{https://doi.org/10.1515/crll.1937.176.126}{doi:10.1515/crll.1937.176.126}
+
+\end{thebibliography}
+
+\end{document}
