@@ -1,49 +1,37 @@
 # Six-Exponential Effective abc Scale Slashed by Ten Orders of Magnitude
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.13` (December 16, 2026)  
-**Preprint (Hexagon):** [hexagon:2612.02923](https://hexagonmath.org/2612.02923)  
-**Archive (Zenodo, all versions):** [doi:10.5281/zenodo.25295367](https://doi.org/10.5281/zenodo.25295367)
-
-This repository contains the frozen manuscript (`v1.13`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Six-Exponential Effective abc Scale Slashed by Ten Orders of Magnitude*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/HLPLQ.NDHUS  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25568319  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25295367  
+**Hexagon:** https://hexagonmath.org/2612.02923  
 
 ## Summary
 
-For coprime positive integers `a_0 + b_0 = c_0`, `n >= 0`, and `η := 1/(n+1)`, we prove `c_0 <= max(T_6(65536(n+2)), rad(a_0 b_0 c_0)^{1+η})`, where `T_0(z) = z` and `T_{j+1}(z) = 2^{T_j(z)}`. Retaining exact support indicators in the fourth-moment tail bound on Witt-vector grids lowers the top scale `10^{15}(n+2)` in the rational effective `abc` tower by more than ten orders of magnitude while remaining at six exponential levels.
+For coprime positive integers `a_0 + b_0 = c_0`, `n >= 0`, and `η := 1/(n + 1)`, we prove `c_0 <= max{T_6(65536(n + 2)), rad(a_0 b_0 c_0)^(1+η)}`, slashing the top scale `10^15(n + 2)` in the rational effective `abc` tower by more than ten orders of magnitude while remaining at six exponential levels, isolate the single-exponential degree ceiling `<= 2^(s^3)` that lowers the tower to five levels at `262144(n + 2)`, and prove four barriers inside the comparison proof together with multilinear decoder and restricted-window contact obstructions.
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/goel_six_exp_abc_scale_v1.13.pdf` | Frozen `v1.13` manuscript PDF (21 pages) |
-| `paper/goel_six_exp_abc_scale_v1.13.tex` | Public LaTeX source for `v1.13` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization companion |
-| `comparator/` | Frozen statement definitions and `lake comparator` configuration (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen Lean statement digest |
+- `paper/six_exponential_effective_abc_v2.pdf` — Frozen `v2` manuscript PDF (21 pages).
+- `paper/six_exponential_effective_abc_v2.tex` — Public LaTeX source for `v2`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v1.13`](https://github.com/david44hello/paper_six-exponential-effective-abc/tree/v1.13/lean), Apache License 2.0).
+- Earlier release: tag [`v1.13`](https://github.com/david44hello/paper_six-exponential-effective-abc/tree/v1.13).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Verified declarations (`41` unconditional `PROVED` + `2` `PROVED GIVEN` = `43` mapped declarations, `0` custom axioms):** Theorem 2(2) and the discrete harmonic fluctuation bound of Theorem 3(2) in full, plus key steps of the other proofs in Lean 4 (`v4.35.0`, checked with `lake comparator` using `nanoda 0.4.32`): the fourth-moment tail bound with constant `392`, parameter inequalities and tower comparisons behind Theorems 1(1) and 1(3), numerical degree comparisons behind Theorem 2(1), inequality steps of Theorem 4, separator equivalence of Theorem 5, and counting steps of Theorem 6 and Lemma B.1.
-- **Scope boundary:** The comparison step of Theorem 1 and the general Witt-vector elimination and contact arguments remain outside the formalization.
-
-See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`lean/AUDIT.md`](lean/AUDIT.md) for the complete statement map and verification details.
+Lean 4 source: https://github.com/david44hello/paper_six-exponential-effective-abc/tree/v1.13/lean (checked with `lake comparator` using `nanoda` 0.4.32). 36 of 43 checked statements are proved unconditionally (Theorem 2 part 2 in full and its confluent matrix threshold, the discrete harmonic fluctuation bound of Theorem 3 part 2 in full with five helper steps, the fourth-moment tail bound of equation 2.3, Markov, counting-margin, parameter, and tower comparisons of Theorem 1 parts 1 and 3 and Section 1.2, five carry, Wronskian-product, window-degree, and loss-amplification steps of Theorem 2, the telescoping and norm-product steps of Theorem 4 part 1, the probe-separator equivalence of Theorem 5, and seven counting and coefficient bounds of Theorem 6 and Lemma B.1), and 7 (the final deductions of Theorems 1(1) and 1(3), and five height-wall, wire-gap, placewise, and Taylor-wall deductions of Theorem 4) are proved from the unformalized comparison step at the new scale for the two Theorem 1 deductions and the determinant, wire-charge (1.12), placewise, and finite-difference inequalities for the five Theorem 4 deductions, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems 1(1) and 1(3) as wholes, Theorem 1(2), general Witt-vector elimination, index tracking, Theorem 2(4), the measure-theoretic part of Theorem 3(1), endpoint packets, wire charges, Theorem 4(3), the decoder identity of Theorem 5, and the contact space and carry injection of Theorem 6 and Lemma B.1 are not formalized as stated.
 
 ## How to Verify
 
+From the repository root:
+
 ```bash
-cd lean
-bash scripts/check.sh
+sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
+(cd lean && bash scripts/check.sh)
 ```
 
-## Companion Papers in This Five-Paper Series
-
-| Paper | Title | Repository | Hexagon | Zenodo (all versions) |
-| --- | --- | --- | --- | --- |
-| Paper 1 | *Conjugate Configurations Flip the Discriminant Penalty Negative and Unlock Exception-Free Extended abc* | [`david44hello/paper_conjugate-configurations-extended-abc`](https://github.com/david44hello/paper_conjugate-configurations-extended-abc) | [2612.02916](https://hexagonmath.org/2612.02916) | [doi:10.5281/zenodo.25295346](https://doi.org/10.5281/zenodo.25295346) |
-| Paper 2 | *Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets* | [`david44hello/paper_spanning-curves-wronskian-barrier`](https://github.com/david44hello/paper_spanning-curves-wronskian-barrier) | [2612.02917](https://hexagonmath.org/2612.02917) | [doi:10.5281/zenodo.25295348](https://doi.org/10.5281/zenodo.25295348) |
-| Paper 3 | *Berkovich Trees Rule Out the Extremal Wronskian Models That Survive Every Local Test* | [`david44hello/paper_berkovich-trees-wronskian-models`](https://github.com/david44hello/paper_berkovich-trees-wronskian-models) | [2612.02920](https://hexagonmath.org/2612.02920) | [doi:10.5281/zenodo.25295355](https://doi.org/10.5281/zenodo.25295355) |
-| Paper 4 | *Relative Height Laws Halve Szpiro's Generic Discriminant Slope and Unlock Asymptotic Fermat* | [`david44hello/paper_relative-szpiro-slope-asymptotic-fermat`](https://github.com/david44hello/paper_relative-szpiro-slope-asymptotic-fermat) | [2612.02922](https://hexagonmath.org/2612.02922) | [doi:10.5281/zenodo.25295362](https://doi.org/10.5281/zenodo.25295362) |
-| Paper 5 | *Six-Exponential Effective abc Scale Slashed by Ten Orders of Magnitude* | [`david44hello/paper_six-exponential-effective-abc`](https://github.com/david44hello/paper_six-exponential-effective-abc) | [2612.02923](https://hexagonmath.org/2612.02923) | [doi:10.5281/zenodo.25295367](https://doi.org/10.5281/zenodo.25295367) |
+For the sandboxed comparator check, see [`comparator/README.md`](comparator/README.md).
 
 ## License
 

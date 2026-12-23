@@ -52,18 +52,28 @@
 
 \title[Six-Exponential Effective abc Scale Slashed]{Six-Exponential Effective \emph{abc} Scale Slashed by Ten Orders of Magnitude}
 \author{Dave Goel}
-\dedicatory{\normalfont\footnotesize First version: December 15, 2026. This version: December 16, 2026.}
+\dedicatory{\normalfont\footnotesize \href{https://doi.org/10.5281/zenodo.25295368}{December 15, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/HLPLQ.NDHUS}{mathpreprints.org/HLPLQ.NDHUS}}
 \subjclass[2020]{Primary 11D75, 11J86; Secondary 11G50, 11R29, 13F35}
 \keywords{Effective $abc$ inequality, exponential towers, Witt vectors, confluent Vandermonde matrices, harmonic fluctuations, tensor comparison}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \begin{abstract}
-Let $a_0 + b_0 = c_0$ be coprime positive integers, let $n \ge 0$, and set $\eta := 1/(n+1)$. We prove that $c_0 \le \max\{T_6(65536(n+2)),\, \rad(a_0 b_0 c_0)^{1+\eta}\}$, where $T_0(z) = z$ and $T_{j+1}(z) = 2^{T_j(z)}$. When we retain the exact support indicators in the fourth-moment tail bound on Witt-vector grids, the top scale $10^{15}(n+2)$ in the rational effective $abc$ tower is lowered by more than ten orders of magnitude, while the bound is still at six exponential levels. We also isolate the single-exponential degree ceiling ($\le 2^{s^3}$) under which we lower the tower to five levels at $262144(n+2)$. Using a carry identity and a confluent Vandermonde matrix, we prove this $2^{s^3}$ bound whenever nonexceptional digits lie in cyclic intervals of width $L \le p/U^2$ with at most $2\lfloor\log_2 s\rfloor$ exceptional slots in total (including both bases). In the other direction, we prove four barriers inside the comparison proof: on reweighted and digit-restricted grids, harmonic tails still force $\log s \gtrsim 1/\varepsilon$, and endpoint-rank tests with position wires force $K \ge \exp(\sqrt{B})$ and $H_{\mathrm{obs}} \ge 2^{n_{\mathrm{ch}}/3}$. We also show that fixed small-read-set multilinear decoders collapse to probe-only linear maps, and that on every restricted-window contact space the count of nonzero forbidden output positions is strictly larger than $\dim V_{\mathrm{win}}$. The confluent Vandermonde threshold for invariant Hasse derivatives, the discrete harmonic fluctuation bound, and key arithmetic, algebraic and counting steps of the other proofs are verified in Lean 4.\footnotemark[1]
+Let $a_0 + b_0 = c_0$ be coprime positive integers, let $n \ge 0$, and set $\eta := 1/(n+1)$. We prove that $c_0 \le \max\{T_6(65536(n+2)),\, \rad(a_0 b_0 c_0)^{1+\eta}\}$, where $T_0(z) = z$ and $T_{j+1}(z) = 2^{T_j(z)}$. When we retain the exact support indicators in the fourth-moment tail bound on Witt-vector grids, the top scale $10^{15}(n+2)$ in the rational effective $abc$ tower is lowered by more than ten orders of magnitude, while the bound is still at six exponential levels. We also isolate the single-exponential degree ceiling ($\le 2^{s^3}$) under which we lower the tower to five levels at $262144(n+2)$. Using a carry identity and a confluent Vandermonde matrix, we prove this $2^{s^3}$ bound whenever nonexceptional digits lie in cyclic intervals of width $L \le p/U^2$ with at most $2\lfloor\log_2 s\rfloor$ exceptional slots in total (including both bases). In the other direction, we prove four barriers inside the comparison proof: on reweighted and digit-restricted grids, harmonic tails still force $\log s \gtrsim 1/\varepsilon$, and endpoint-rank tests with position wires force $K \ge \exp(\sqrt{B})$ and $H_{\mathrm{obs}} \ge 2^{n_{\mathrm{ch}}/3}$. We also show that fixed small-read-set multilinear decoders collapse to probe-only linear maps, and that on every restricted-window contact space the count of nonzero forbidden output positions is strictly larger than $\dim V_{\mathrm{win}}$.\footnotemark[2]
 \end{abstract}
 
 \maketitle
-\footnotetext[1]{We verify in Lean 4 Theorem 2(2), the discrete harmonic fluctuation bound of Theorem 3(2), and key steps of the other proofs: the fourth-moment tail bound with the constant 392, the parameter inequalities and tower comparisons behind Theorems 1(1) and 1(3), the numerical degree comparisons behind Theorem 2(1), the inequality steps of Theorem 4, the separator equivalence of Theorem 5, and the counting steps of Theorem 6 and Lemma B.1; the comparison step of Theorem 1 and the general Witt-vector elimination and contact arguments are not formalized. Checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_six-exponential-effective-abc/tree/v1.13/lean}}\setcounter{footnote}{1}
+{\renewcommand{\footnotesize}{\fontsize{5.0}{5.5}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_six-exponential-effective-abc/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}[topsep=1pt,itemsep=0pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-16, 14:25 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25295368}{doi:10.5281/zenodo.25295368} (latest \href{https://doi.org/10.5281/zenodo.25295367}{25295367}) $\cdot$ \href{https://github.com/david44hello/paper_six-exponential-effective-abc/tree/v1.13}{GitHub v1.13} $\cdot$ \href{https://hexagonmath.org/2612.02923}{Hexagon 2612.02923}
+\item \textbf{2026-12-23, 14:15 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25568319}{doi:10.5281/zenodo.25568319} $\cdot$ \href{https://github.com/david44hello/paper_six-exponential-effective-abc/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_six-exponential-effective-abc/tree/v1.13/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 36 of 43 checked statements are proved unconditionally (Theorem~2 part~2 in full and its confluent matrix threshold, the discrete harmonic fluctuation bound of~Theorem~3 part~2 in full with five helper steps, the fourth-moment tail bound of~equation~2.3, Markov, counting-margin, parameter, and tower comparisons of~Theorem~1 parts~1 and~3 and~Section~1.2, five carry, Wronskian-product, window-degree, and loss-amplification steps of~Theorem~2, the telescoping and norm-product steps of~Theorem~4 part~1, the probe-separator equivalence of~Theorem~5, and seven counting and coefficient bounds of~Theorem~6 and~Lemma~B.1), and 7 (the final deductions of~Theorems~1(1) and~1(3), and five height-wall, wire-gap, placewise, and Taylor-wall deductions of~Theorem~4) are proved from the unformalized comparison step at the new scale for the two~Theorem~1 deductions and the determinant, wire-charge~(1.12), placewise, and finite-difference inequalities for the five~Theorem~4 deductions, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems~1(1) and~1(3) as wholes, Theorem~1(2), general Witt-vector elimination, index tracking, Theorem~2(4), the measure-theoretic part of~Theorem~3(1), endpoint packets, wire charges, Theorem~4(3), the decoder identity of~Theorem~5, and the contact space and carry injection of~Theorem~6 and~Lemma~B.1 are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \vspace{-3pt}
 \section{Introduction}\label{sec:intro}
@@ -988,7 +998,7 @@ Combining this with~\eqref{eq:vwin-dim}, we arrive at~\eqref{eq:forb-surplus}.
 \end{proof}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{Mas85}
 \raggedright
